@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bolinha 12×12 — Power BI</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-family: "Segoe UI", Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+      }
+      .card {
+        width: 100%;
+        max-width: 520px;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .header p {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        color: #475569;
+      }
+      .preview-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .preview-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background-image:
+          linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+          linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+          linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+          linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+        background-size: 16px 16px;
+        background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+        background-color: #f8fafc;
+      }
+      .preview-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: #334155;
+        background: rgba(255, 255, 255, 0.92);
+        padding: 2px 8px;
+        border-radius: 4px;
+        border: 1px solid #cbd5e1;
+      }
+      .real-wrap {
+        width: 12px;
+        height: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .zoom-wrap {
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 12px;
+        color: #334155;
+      }
+      .swatch {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+      }
+      .dot-color {
+        width: 12px;
+        height: 12px;
+        border-radius: 999px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .btn {
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+        color: #1e293b;
+        border-radius: 6px;
+        padding: 6px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 120ms, border-color 120ms;
+      }
+      .btn:hover {
+        background: #e2e8f0;
+      }
+      .btn.active {
+        background: #14387f;
+        border-color: #14387f;
+        color: #ffffff;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+      }
+      .btn-download {
+        flex: 1;
+        min-width: 140px;
+        border: 1px solid #14387f;
+        background: #14387f;
+        color: #ffffff;
+        border-radius: 7px;
+        padding: 9px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+      }
+      .btn-download:hover {
+        background: #0f2c66;
+      }
+      .btn-secondary {
+        flex: 1;
+        min-width: 140px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 7px;
+        padding: 9px 14px;
+        font-size: 12.5px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+      }
+      .btn-secondary:hover {
+        background: #f1f5f9;
+      }
+      .status {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #047857;
+        text-align: center;
+        min-height: 16px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div class="header">
+        <h1>Bolinha 12×12 — Meio a Meio</h1>
+        <p>Tamanho exato 12×12 px, fundo transparente, sem borda e sem sobras.</p>
+      </div>
+
+      <div class="preview-grid">
+        <div class="preview-box">
+          <div class="zoom-wrap" id="zoom-preview"></div>
+          <span class="preview-label">Visualização ampliada</span>
+        </div>
+        <div class="preview-box">
+          <div class="real-wrap" id="real-preview"></div>
+          <span class="preview-label">Tamanho real (12×12 px)</span>
+        </div>
+      </div>
+
+      <div class="swatches">
+        <span class="swatch">
+          <span class="dot-color" style="background: #14387F;"></span>
+          Azul: #14387F
+        </span>
+        <span class="swatch">
+          <span class="dot-color" style="background: #F01E23;"></span>
+          Vermelho: #F01E23
+        </span>
+      </div>
+
+      <div class="controls" aria-label="Orientação da divisão">
+        <button type="button" class="btn active" data-mode="vertical">Vertical</button>
+        <button type="button" class="btn" data-mode="horizontal">Horizontal</button>
+        <button type="button" class="btn" data-mode="diagonal">Diagonal</button>
+        <button type="button" class="btn" id="btn-swap">⇄ Inverter cores</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-download" id="dl-png">⬇ Baixar PNG (12×12)</button>
+        <button type="button" class="btn-secondary" id="dl-svg">⬇ Baixar SVG (12×12)</button>
+        <button type="button" class="btn" id="copy-svg" style="width: 100%;">Copiar SVG (pronto para medida DAX)</button>
+      </div>
+
+      <div class="status" id="status"></div>
+    </div>
+
+    <script>
+      (function () {
+        var BLUE = '#14387F';
+        var RED = '#F01E23';
+        var mode = 'vertical';
+        var swapped = false;
+
+        var zoomEl = document.getElementById('zoom-preview');
+        var realEl = document.getElementById('real-preview');
+        var statusEl = document.getElementById('status');
+
+        function getColors() {
+          return swapped ? [RED, BLUE] : [BLUE, RED];
+        }
+
+        function buildSvg(size) {
+          var cols = getColors();
+          var c1 = cols[0];
+          var c2 = cols[1];
+          var body = '';
+
+          if (mode === 'vertical') {
+            body =
+              '<rect x="0" y="0" width="6" height="12" fill="' + c1 + '"/>' +
+              '<rect x="6" y="0" width="6" height="12" fill="' + c2 + '"/>';
+          } else if (mode === 'horizontal') {
+            body =
+              '<rect x="0" y="0" width="12" height="6" fill="' + c1 + '"/>' +
+              '<rect x="0" y="6" width="12" height="6" fill="' + c2 + '"/>';
+          } else {
+            body =
+              '<polygon points="0,0 12,0 0,12" fill="' + c1 + '"/>' +
+              '<polygon points="12,0 12,12 0,12" fill="' + c2 + '"/>';
+          }
+
+          return (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 12 12">' +
+            '<defs><clipPath id="circleClip"><circle cx="6" cy="6" r="6"/></clipPath></defs>' +
+            '<g clip-path="url(#circleClip)">' +
+            body +
+            '</g>' +
+            '</svg>'
+          );
+        }
+
+        function render() {
+          zoomEl.innerHTML = buildSvg(96);
+          realEl.innerHTML = buildSvg(12);
+        }
+
+        function flash(msg) {
+          statusEl.textContent = msg;
+          setTimeout(function () {
+            if (statusEl.textContent === msg) statusEl.textContent = '';
+          }, 2200);
+        }
+
+        document.querySelectorAll('[data-mode]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            mode = btn.getAttribute('data-mode');
+            document.querySelectorAll('[data-mode]').forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+            render();
+          });
+        });
+
+        document.getElementById('btn-swap').addEventListener('click', function () {
+          swapped = !swapped;
+          render();
+        });
+
+        document.getElementById('dl-svg').addEventListener('click', function () {
+          var svgText = buildSvg(12);
+          var blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'bolinha-12x12-' + mode + '.svg';
+          a.click();
+          URL.revokeObjectURL(a.href);
+          flash('SVG 12×12 baixado.');
+        });
+
+        document.getElementById('dl-png').addEventListener('click', function () {
+          var canvas = document.createElement('canvas');
+          canvas.width = 12;
+          canvas.height = 12;
+          var ctx = canvas.getContext('2d');
+          var cols = getColors();
+          var c1 = cols[0];
+          var c2 = cols[1];
+
+          ctx.clearRect(0, 0, 12, 12);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(6, 6, 6, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+
+          if (mode === 'vertical') {
+            ctx.fillStyle = c1;
+            ctx.fillRect(0, 0, 6, 12);
+            ctx.fillStyle = c2;
+            ctx.fillRect(6, 0, 6, 12);
+          } else if (mode === 'horizontal') {
+            ctx.fillStyle = c1;
+            ctx.fillRect(0, 0, 12, 6);
+            ctx.fillStyle = c2;
+            ctx.fillRect(0, 6, 12, 6);
+          } else {
+            ctx.fillStyle = c1;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(12, 0);
+            ctx.lineTo(0, 12);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = c2;
+            ctx.beginPath();
+            ctx.moveTo(12, 0);
+            ctx.lineTo(12, 12);
+            ctx.lineTo(0, 12);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'bolinha-12x12-' + mode + '.png';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            flash('PNG 12×12 baixado.');
+          }, 'image/png');
+        });
+
+        document.getElementById('copy-svg').addEventListener('click', function () {
+          var svgText = buildSvg(12);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(svgText).then(function () {
+              flash('SVG copiado para a área de transferência.');
+            });
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = svgText;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            flash('SVG copiado para a área de transferência.');
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

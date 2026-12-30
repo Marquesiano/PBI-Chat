@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prohab — Fluxo de Gestão de Moradia</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+    <style>@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host { --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace; --color-red-50: oklch(97.1% 0.013 17.38); --color-red-300: oklch(80.8% 0.114 19.571); --color-red-700: oklch(50.5% 0.213 27.518); --color-red-800: oklch(44.4% 0.177 26.899); --color-amber-50: oklch(98.7% 0.022 95.277); --color-amber-300: oklch(87.9% 0.169 91.605); --color-amber-700: oklch(55.5% 0.163 48.998); --color-amber-900: oklch(41.4% 0.112 45.904); --color-gray-50: oklch(98.5% 0.002 247.839); --color-gray-100: oklch(96.7% 0.003 264.542); --color-gray-200: oklch(92.8% 0.006 264.531); --color-gray-300: oklch(87.2% 0.01 258.338); --color-gray-400: oklch(70.7% 0.022 261.325); --color-gray-500: oklch(55.1% 0.027 264.364); --color-gray-600: oklch(44.6% 0.03 256.802); --color-gray-700: oklch(37.3% 0.034 259.733); --color-gray-800: oklch(27.8% 0.033 256.848); --color-gray-900: oklch(21% 0.034 264.665); --color-white: #fff; --spacing: 0.25rem; --container-lg: 32rem; --text-xs: 0.75rem; --text-xs--line-height: calc(1 / 0.75); --text-sm: 0.875rem; --text-sm--line-height: calc(1.25 / 0.875); --text-lg: 1.125rem; --text-lg--line-height: calc(1.75 / 1.125); --font-weight-medium: 500; --font-weight-semibold: 600; --font-weight-bold: 700; --leading-snug: 1.375; --leading-relaxed: 1.625; --radius-md: 0.375rem; --radius-lg: 0.5rem; --radius-xl: 0.75rem; --default-transition-duration: 150ms; --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); --default-font-family: var(--font-sans); --default-mono-font-family: var(--font-mono); --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif; }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button { box-sizing: border-box; margin: 0px; padding: 0px; border: 0px solid; }
+  html, :host { line-height: 1.5; text-size-adjust: 100%; tab-size: 4; font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif); }
+  button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; border-radius: 0px; background-color: transparent; opacity: 1; }
+  button { cursor: pointer; }
+  svg { display: block; vertical-align: middle; }
+  [hidden] { display: none !important; }
+}
+@layer utilities {
+  .fixed { position: fixed; }
+  .inset-0 { inset: 0px; }
+  .z-50 { z-index: 50; }
+  .mx-auto { margin-inline: auto; }
+  .-mt-1 { margin-top: -0.25rem; }
+  .mt-0\.5 { margin-top: 0.125rem; }
+  .mt-1 { margin-top: 0.25rem; }
+  .mt-2\.5 { margin-top: 0.625rem; }
+  .mt-3 { margin-top: 0.75rem; }
+  .mt-4 { margin-top: 1rem; }
+  .mt-5 { margin-top: 1.25rem; }
+  .mb-2\.5 { margin-bottom: 0.625rem; }
+  .mb-3 { margin-bottom: 0.75rem; }
+  .mb-4 { margin-bottom: 1rem; }
+  .flex { display: flex; }
+  .grid { display: grid; }
+  .hidden { display: none; }
+  .inline-flex { display: inline-flex; }
+  .h-2\.5 { height: 0.625rem; }
+  .h-3 { height: 0.75rem; }
+  .h-3\.5 { height: 0.875rem; }
+  .h-4 { height: 1rem; }
+  .h-full { height: 100%; }
+  .min-h-screen { min-height: 100vh; }
+  .w-3 { width: 0.75rem; }
+  .w-3\.5 { width: 0.875rem; }
+  .w-4 { width: 1rem; }
+  .w-\[1\.5px\] { width: 1.5px; }
+  .w-full { width: 100%; }
+  .max-w-\[540px\] { max-width: 540px; }
+  .max-w-\[560px\] { max-width: 560px; }
+  .max-w-\[680px\] { max-width: 680px; }
+  .max-w-\[780px\] { max-width: 780px; }
+  .max-w-lg { max-width: 32rem; }
+  .min-w-0 { min-width: 0px; }
+  .flex-1 { flex: 1 1 0%; }
+  .shrink-0 { flex-shrink: 0; }
+  .flex-col { flex-direction: column; }
+  .flex-wrap { flex-wrap: wrap; }
+  .items-center { align-items: center; }
+  .items-start { align-items: flex-start; }
+  .justify-between { justify-content: space-between; }
+  .justify-center { justify-content: center; }
+  .justify-end { justify-content: flex-end; }
+  .gap-1\.5 { gap: 0.375rem; }
+  .gap-2 { gap: 0.5rem; }
+  .gap-2\.5 { gap: 0.625rem; }
+  .gap-3 { gap: 0.75rem; }
+  .gap-4 { gap: 1rem; }
+  .gap-6 { gap: 1.5rem; }
+  .space-y-0 > :not(:last-child) { margin-bottom: 0px; }
+  .space-y-1\.5 > :not(:last-child) { margin-bottom: 0.375rem; }
+  .space-y-2 > :not(:last-child) { margin-bottom: 0.5rem; }
+  .space-y-2\.5 > :not(:last-child) { margin-bottom: 0.625rem; }
+  .space-y-3 > :not(:last-child) { margin-bottom: 0.75rem; }
+  .space-y-5 > :not(:last-child) { margin-bottom: 1.25rem; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .overflow-y-auto { overflow-y: auto; }
+  .rounded-\[2px\] { border-radius: 2px; }
+  .rounded-lg { border-radius: 0.5rem; }
+  .rounded-md { border-radius: 0.375rem; }
+  .rounded-xl { border-radius: 0.75rem; }
+  .border { border-style: solid; border-width: 1px; }
+  .border-t { border-top-style: solid; border-top-width: 1px; }
+  .border-b { border-bottom-style: solid; border-bottom-width: 1px; }
+  .border-l { border-left-style: solid; border-left-width: 1px; }
+  .border-dashed { border-style: dashed; }
+  .border-\[\#1E634E\] { border-color: rgb(30, 99, 78); }
+  .border-\[\#2C7A63\] { border-color: rgb(44, 122, 99); }
+  .border-amber-300 { border-color: var(--color-amber-300); }
+  .border-gray-200 { border-color: var(--color-gray-200); }
+  .border-gray-300 { border-color: var(--color-gray-300); }
+  .border-gray-400 { border-color: var(--color-gray-400); }
+  .border-gray-500 { border-color: var(--color-gray-500); }
+  .border-gray-700 { border-color: var(--color-gray-700); }
+  .border-red-300 { border-color: var(--color-red-300); }
+  .border-transparent { border-color: transparent; }
+  .bg-\[\#2C7A63\] { background-color: rgb(44, 122, 99); }
+  .bg-\[\#D6EFE5\] { background-color: rgb(214, 239, 229); }
+  .bg-\[\#E6F4F0\] { background-color: rgb(230, 244, 240); }
+  .bg-\[\#F3F4F6\] { background-color: rgb(243, 244, 246); }
+  .bg-\[\#F8FAFC\] { background-color: rgb(248, 250, 252); }
+  .bg-amber-50 { background-color: var(--color-amber-50); }
+  .bg-gray-50 { background-color: var(--color-gray-50); }
+  .bg-gray-50\/40 { background-color: color-mix(in oklab, var(--color-gray-50) 40%, transparent); }
+  .bg-gray-50\/60 { background-color: color-mix(in oklab, var(--color-gray-50) 60%, transparent); }
+  .bg-gray-100 { background-color: var(--color-gray-100); }
+  .bg-gray-400 { background-color: var(--color-gray-400); }
+  .bg-gray-900\/35 { background-color: color-mix(in oklab, var(--color-gray-900) 35%, transparent); }
+  .bg-red-50 { background-color: var(--color-red-50); }
+  .bg-white { background-color: var(--color-white); }
+  .p-1 { padding: 0.25rem; }
+  .p-1\.5 { padding: 0.375rem; }
+  .p-4 { padding: 1rem; }
+  .px-3 { padding-inline: 0.75rem; }
+  .px-3\.5 { padding-inline: 0.875rem; }
+  .px-4 { padding-inline: 1rem; }
+  .px-5 { padding-inline: 1.25rem; }
+  .px-6 { padding-inline: 1.5rem; }
+  .py-0\.5 { padding-block: 0.125rem; }
+  .py-1\.5 { padding-block: 0.375rem; }
+  .py-2 { padding-block: 0.5rem; }
+  .py-2\.5 { padding-block: 0.625rem; }
+  .py-3 { padding-block: 0.75rem; }
+  .py-3\.5 { padding-block: 0.875rem; }
+  .py-4 { padding-block: 1rem; }
+  .py-5 { padding-block: 1.25rem; }
+  .py-6 { padding-block: 1.5rem; }
+  .pt-3\.5 { padding-top: 0.875rem; }
+  .pt-4 { padding-top: 1rem; }
+  .pl-5\.5 { padding-left: 1.375rem; }
+  .text-center { text-align: center; }
+  .text-left { text-align: left; }
+  .font-mono { font-family: var(--font-mono); }
+  .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+  .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .text-xs { font-size: 0.75rem; line-height: 1rem; }
+  .text-\[11\.5px\] { font-size: 11.5px; }
+  .text-\[11px\] { font-size: 11px; }
+  .text-\[14px\] { font-size: 14px; }
+  .leading-relaxed { line-height: 1.625; }
+  .leading-snug { line-height: 1.375; }
+  .font-bold { font-weight: 700; }
+  .font-medium { font-weight: 500; }
+  .font-semibold { font-weight: 600; }
+  .whitespace-nowrap { white-space: nowrap; }
+  .text-\[\#1E634E\] { color: rgb(30, 99, 78); }
+  .text-\[\#2C7A63\] { color: rgb(44, 122, 99); }
+  .text-\[\#2C7A63\]\/60 { color: color-mix(in oklab, rgb(44, 122, 99) 60%, transparent); }
+  .text-\[\#111827\] { color: rgb(17, 24, 39); }
+  .text-amber-700 { color: var(--color-amber-700); }
+  .text-amber-900 { color: var(--color-amber-900); }
+  .text-gray-400 { color: var(--color-gray-400); }
+  .text-gray-500 { color: var(--color-gray-500); }
+  .text-gray-600 { color: var(--color-gray-600); }
+  .text-gray-700 { color: var(--color-gray-700); }
+  .text-gray-800 { color: var(--color-gray-800); }
+  .text-gray-900 { color: var(--color-gray-900); }
+  .text-red-700 { color: var(--color-red-700); }
+  .text-red-800 { color: var(--color-red-800); }
+  .text-white { color: var(--color-white); }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .antialiased { -webkit-font-smoothing: antialiased; }
+  .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+  .ring-1 { box-shadow: 0 0 0 1px var(--tw-ring-color, currentColor); }
+  .ring-\[\#1E634E\] { --tw-ring-color: #1E634E; }
+  .ring-\[\#2C7A63\] { --tw-ring-color: #2C7A63; }
+  .ring-gray-700 { --tw-ring-color: var(--color-gray-700); }
+  .backdrop-blur-\[1px\] { backdrop-filter: blur(1px); }
+  .transition-colors { transition-property: color, background-color, border-color; transition-duration: 150ms; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+  .hover\:border-\[\#2C7A63\]:hover { border-color: rgb(44, 122, 99); }
+  .hover\:border-gray-600:hover { border-color: var(--color-gray-600); }
+  .hover\:bg-\[\#23634F\]:hover { background-color: rgb(35, 99, 79); }
+  .hover\:bg-\[\#DCEFE9\]:hover { background-color: rgb(220, 239, 233); }
+  .hover\:bg-gray-100:hover { background-color: var(--color-gray-100); }
+  .hover\:text-gray-900:hover { color: var(--color-gray-900); }
+  .group:hover .group-hover\:text-\[\#1E634E\] { color: rgb(30, 99, 78); }
+  .group:hover .group-hover\:text-\[\#2C7A63\] { color: rgb(44, 122, 99); }
+  .group:hover .group-hover\:text-gray-800 { color: var(--color-gray-800); }
+  .disabled\:cursor-not-allowed:disabled { cursor: not-allowed; }
+  .disabled\:opacity-40:disabled { opacity: 0.4; }
+  @media (min-width: 40rem) {
+    .sm\:col-span-2 { grid-column: span 2 / span 2; }
+    .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0px, 1fr)); }
+    .sm\:px-6 { padding-inline: 1.5rem; }
+    .sm\:px-8 { padding-inline: 2rem; }
+    .sm\:py-5 { padding-block: 1.25rem; }
+    .sm\:py-7 { padding-block: 1.75rem; }
+  }
+}
+body { font-family: var(--font-sans); background-color: rgb(248, 250, 252); color: rgb(17, 24, 39); }
+h1, h2, h3, h4 { font-family: var(--font-display); }
+@media print { .no-print { display: none !important; } body { background-color: #fff; } }
+
+/* Self-contained editor controls styles */
+.prohab-ed-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 8px 12px; }
+.prohab-ed-btn { display: inline-flex; align-items: center; gap: 5px; border: 1px solid #d1d5db; background: #fff; color: #1f2937; border-radius: 6px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: background 120ms, border-color 120ms; }
+.prohab-ed-btn:hover { background: #f3f4f6; border-color: #9ca3af; }
+.prohab-ed-btn-primary { border-color: #2C7A63; background: #2C7A63; color: #fff; }
+.prohab-ed-btn-primary:hover { background: #23634F; border-color: #23634F; }
+.prohab-ed-btn-emerald { border-color: #2C7A63; background: #E6F4F0; color: #1E634E; }
+.prohab-ed-btn-emerald:hover { background: #DCEFE9; }
+.prohab-ed-btn-danger { border-color: #fecaca; background: #fff; color: #b91c1c; }
+.prohab-ed-btn-danger:hover { background: #fef2f2; }
+.prohab-ed-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.prohab-ed-select { border: 1px solid #d1d5db; background: #fff; color: #1f2937; border-radius: 5px; padding: 2px 6px; font-size: 11px; font-weight: 500; }
+.prohab-ed-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; border-top: 1px solid rgba(156,163,175,0.45); padding-top: 8px; margin-top: 8px; width: 100%; }
+.prohab-ed-editable { cursor: text; border-radius: 3px; }
+.prohab-ed-editable:hover { background: rgba(44,122,99,0.1); outline: 1px dashed rgba(44,122,99,0.65); }
+.prohab-ed-input { width: 100%; border: 1px solid #2C7A63; background: #fff; border-radius: 4px; padding: 2px 6px; outline: none; box-shadow: 0 0 0 2px rgba(44,122,99,0.2); font: inherit; color: inherit; }
+.prohab-ed-drop-over { border-top: 2px solid #2C7A63 !important; padding-top: 6px !important; }
+.prohab-ed-drag-handle { cursor: grab; color: #9ca3af; font-size: 13px; user-select: none; padding-right: 4px; }
+.prohab-ed-drag-handle:hover { color: #374151; }
+</style>
+  </head>
+  <body class="bg-[#F8FAFC] text-[#111827] antialiased">
+    <main class="min-h-screen w-full bg-[#F8FAFC] px-4 py-5 sm:px-6 flex flex-col items-center justify-center">
+      <div id="prohab-root" class="w-full max-w-[780px] space-y-3"><div class="flex flex-wrap items-center justify-between gap-3"><div class="inline-flex rounded-lg border border-gray-300 bg-[#F3F4F6] p-1" role="tablist"><button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border border-gray-500 bg-white text-gray-900">Rotina Atual</button><button type="button" class="rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 border border-transparent text-gray-600 hover:text-gray-900">Rotina com o App</button></div><div class="flex items-center gap-2 no-print"><button type="button" class="prohab-ed-btn ">✎ Editar</button><button type="button" class="prohab-ed-btn prohab-ed-btn-emerald">⬇ Salvar HTML</button></div></div><div class="w-full rounded-xl border border-gray-300 bg-white px-5 py-6 sm:px-8 sm:py-7"><div class="mx-auto max-w-[680px]"><div class="mb-4 text-center"><div class="text-xs font-bold text-gray-800">Teríamos 3 unidades envolvidas. Processo Manual sem gestão de acesso seguro</div></div><div><div class="space-y-0"><div class="flex flex-col items-center"><button type="button" class="group flex w-full items-center justify-between gap-3 rounded-lg border text-left transition-colors px-4 py-2.5 border-gray-400 bg-[#F3F4F6] hover:border-gray-600"><div class="flex items-center justify-between gap-3 w-full"><div class="flex items-start gap-2 min-w-0 flex-1"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-gray-600"><span class="font-mono font-bold tabular-nums text-gray-800">Etapa 01</span><span>·</span><span class="font-medium">Fornecedor (Campo + Excel)</span></div><div class="mt-0.5 flex items-center gap-2 text-[14px] font-bold text-gray-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-700"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span class="truncate">Visitas porta a porta e registro em planilhas</span></div><div class="mt-0.5 text-xs leading-snug text-gray-600">Coleta manual sem saber férias, afastados ou desligados → gera visitas desnecessárias</div></div></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-gray-400"><path d="m9 18 6-6-6-6"></path></svg></div></button><div class="flex flex-col items-center py-0.5" aria-hidden="true"><div class="h-2.5 w-[1.5px] bg-gray-400"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="-mt-1 h-3.5 w-3.5 text-gray-500"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></div></div><div class="flex flex-col items-center"><button type="button" class="group flex w-full items-center justify-between gap-3 rounded-lg border text-left transition-colors px-4 py-2.5 border-gray-400 bg-[#F3F4F6] hover:border-gray-600"><div class="flex items-center justify-between gap-3 w-full"><div class="flex items-start gap-2 min-w-0 flex-1"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-gray-600"><span class="font-mono font-bold tabular-nums text-gray-800">Etapa 02</span><span>·</span><span class="font-medium">RH (Planilhas + Fórmulas)</span></div><div class="mt-0.5 flex items-center gap-2 text-[14px] font-bold text-gray-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-700"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span class="truncate">Organização e validação manual dos moradores</span></div><div class="mt-0.5 text-xs leading-snug text-gray-600">RH cruza várias planilhas e roda fórmulas diárias para validar quem segue ativo e apto</div></div></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-gray-400"><path d="m9 18 6-6-6-6"></path></svg></div></button><div class="flex flex-col items-center py-0.5" aria-hidden="true"><div class="h-2.5 w-[1.5px] bg-gray-400"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="-mt-1 h-3.5 w-3.5 text-gray-500"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></div></div><div class="flex flex-col items-center"><button type="button" class="group flex w-full items-center justify-between gap-3 rounded-lg border text-left transition-colors px-4 py-2.5 border-gray-400 bg-[#F3F4F6] hover:border-gray-600"><div class="flex items-center justify-between gap-3 w-full"><div class="flex items-start gap-2 min-w-0 flex-1"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-gray-600"><span class="font-mono font-bold tabular-nums text-gray-800">Etapa 03</span><span>·</span><span class="font-medium">RH + Fornecedor (Fila em Excel)</span></div><div class="mt-0.5 flex items-center gap-2 text-[14px] font-bold text-gray-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-700"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span class="truncate">Fila de espera manual e sem comunicação em tempo real</span></div><div class="mt-0.5 text-xs leading-snug text-gray-600">Múltiplas colunas e fórmulas · Sem critério socioeconômico · Exclusões chegam com atraso</div></div></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-gray-400"><path d="m9 18 6-6-6-6"></path></svg></div></button><div class="flex flex-col items-center py-0.5" aria-hidden="true"><div class="h-2.5 w-[1.5px] bg-gray-400"></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="-mt-1 h-3.5 w-3.5 text-gray-500"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg></div></div><div class="flex flex-col items-center"><button type="button" class="group flex w-full items-center justify-between gap-3 rounded-lg border text-left transition-colors px-4 py-2.5 border-gray-400 bg-[#F3F4F6] hover:border-gray-600"><div class="flex items-center justify-between gap-3 w-full"><div class="flex items-start gap-2 min-w-0 flex-1"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-gray-600"><span class="font-mono font-bold tabular-nums text-gray-800">Etapa 04</span><span>·</span><span class="font-medium">RH → Fornecedor (Contemplação)</span></div><div class="mt-0.5 flex items-center gap-2 text-[14px] font-bold text-gray-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-amber-700"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span class="truncate">Aprovação manual e acionamento para entrega do imóvel</span></div><div class="mt-0.5 text-xs leading-snug text-gray-600">RH aprova famílias e aciona o fornecedor · Risco de contemplar quem já deveria ter saído</div></div></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 shrink-0 text-gray-400"><path d="m9 18 6-6-6-6"></path></svg></div></button></div></div></div><div class="mt-5 rounded-xl border border-dashed border-gray-400 bg-gray-50/60 p-4"><div class="mb-2.5 flex items-center justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-center gap-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5 text-red-700"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg><span class="">Principais dores do negócio</span></div></div><div class="grid gap-2 sm:grid-cols-2"><div class="rounded-lg border border-gray-300 bg-white px-3 py-2 "><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-baseline gap-1 flex-1 min-w-0"><span class="font-mono tabular-nums text-red-700">1.</span><span class="flex-1">Falta de visibilidade para o fornecedor</span></div></div><div class="mt-0.5 text-[11.5px] leading-snug text-gray-600">Não sabe se o morador está de férias, afastado ou desligado — gera visitas desnecessárias.</div></div><div class="rounded-lg border border-gray-300 bg-white px-3 py-2 "><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-baseline gap-1 flex-1 min-w-0"><span class="font-mono tabular-nums text-red-700">2.</span><span class="flex-1">Validações manuais pelo RH</span></div></div><div class="mt-0.5 text-[11.5px] leading-snug text-gray-600">Fórmulas diárias e cruzamento de várias planilhas para checar quem segue ativo e apto.</div></div><div class="rounded-lg border border-gray-300 bg-white px-3 py-2 "><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-baseline gap-1 flex-1 min-w-0"><span class="font-mono tabular-nums text-red-700">3.</span><span class="flex-1">Gestão manual da fila de espera</span></div></div><div class="mt-0.5 text-[11.5px] leading-snug text-gray-600">Atualização periódica de bases e fórmulas; toda mudança funcional exige revalidação manual.</div></div><div class="rounded-lg border border-gray-300 bg-white px-3 py-2 "><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-baseline gap-1 flex-1 min-w-0"><span class="font-mono tabular-nums text-red-700">4.</span><span class="flex-1">Falta de comunicação em tempo real</span></div></div><div class="mt-0.5 text-[11.5px] leading-snug text-gray-600">Pedidos de exclusão do fornecedor chegam com atraso, com risco de contemplar quem já deveria sair.</div></div><div class="rounded-lg border border-gray-300 bg-white px-3 py-2 sm:col-span-2"><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-baseline gap-1 flex-1 min-w-0"><span class="font-mono tabular-nums text-red-700">5.</span><span class="flex-1">Sem controle socioeconômico estruturado</span></div></div><div class="mt-0.5 text-[11.5px] leading-snug text-gray-600">Falta critério centralizado (como renda familiar), dificultando priorização e transparência.</div></div></div></div><div class="mt-3 rounded-lg border border-[#2C7A63] bg-[#E6F4F0] px-4 py-3"><div class="flex items-center gap-2 text-xs font-bold text-[#1E634E]"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3.5 w-3.5 shrink-0"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg><span class="">Objetivo da solução (Prohab)</span></div><div class="mt-1 text-xs leading-relaxed text-gray-800">Centralizar a gestão de moradias em uma única plataforma, conectando RH e fornecedores, substituindo controles manuais em planilhas por um processo integrado, rastreável e com regras automatizadas.</div></div><div class="mt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-gray-600 border-t border-gray-200 pt-3.5"><span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-[2px] border border-gray-400 bg-[#F3F4F6]"></span><span class="">Fluxo manual atual (planilhas)</span></span><span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-[2px] border border-[#2C7A63] bg-[#E6F4F0]"></span><span class="">Objetivo com o App Prohab</span></span></div></div></div></div>
+
+      <div id="prohab-detail-modal" class="fixed inset-0 z-50 flex justify-end bg-gray-900/35 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-label="Grupos de acesso no App" hidden="">
+        <aside id="prohab-modal-aside" class="flex h-full w-full max-w-lg flex-col border-l border-gray-300 bg-white text-gray-900 shadow-xl">
+          <div id="prohab-modal-header" class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-4"><div class="min-w-0 flex-1"><div class="flex items-center gap-2 text-xs text-gray-500"><span class="font-mono font-bold tabular-nums text-[#1E634E]">Perfis</span><span>·</span><span class="">Governança do App</span></div><span class="mt-1 text-lg font-bold text-gray-900 block">Grupos de acesso no App</span></div><button type="button" class="rounded-md border border-gray-300 p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></div>
+          <div id="prohab-modal-body" class="flex-1 overflow-y-auto px-6 py-5 space-y-5"><section class="border-t border-gray-200 pt-4"><div class="flex items-center justify-between gap-2"><div class="text-xs font-bold text-gray-700">Regras, automações e desvios</div></div><div class="mt-2.5 space-y-2.5"><div class="rounded-lg border px-3.5 py-2.5 border-gray-300 bg-[#F3F4F6]"><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-start gap-2 flex-1 min-w-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 h-3.5 w-3.5 shrink-0"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span class="flex-1">Gestores e Desenvolvedores — Acesso KeyUser</span></div></div><div class="mt-1 pl-5.5 text-xs leading-relaxed text-gray-700">Auditorias completas do fluxo e revisão administrativa.</div></div><div class="rounded-lg border px-3.5 py-2.5 border-gray-300 bg-[#F3F4F6]"><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-start gap-2 flex-1 min-w-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 h-3.5 w-3.5 shrink-0"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span class="flex-1">Gestores e Desenvolvedores — Acesso ADM</span></div></div><div class="mt-1 pl-5.5 text-xs leading-relaxed text-gray-700">Senhas, perfis e ajustes técnicos do sistema.</div></div><div class="rounded-lg border px-3.5 py-2.5 border-gray-300 bg-[#F3F4F6]"><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-start gap-2 flex-1 min-w-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 h-3.5 w-3.5 shrink-0"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span class="flex-1">Usuários — Acesso RH (Acesso amplo)</span></div></div><div class="mt-1 pl-5.5 text-xs leading-relaxed text-gray-700">Acesso completo à operação: aprova solicitações e exclusões, efetua cadastros, gerencia fila, imóveis e entregas.</div></div><div class="rounded-lg border px-3.5 py-2.5 border-gray-300 bg-[#F3F4F6]"><div class="flex items-start justify-between gap-2 text-xs font-bold text-gray-900"><div class="flex items-start gap-2 flex-1 min-w-0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-0.5 h-3.5 w-3.5 shrink-0"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg><span class="flex-1">Usuários — Acesso Fornecedor (Acesso restrito)</span></div></div><div class="mt-1 pl-5.5 text-xs leading-relaxed text-gray-700">Acesso exclusivo às abas de Solicitação e de Exclusão. Ambas as ações dependem de aprovação do RH.</div></div></div></section></div>
+          <div class="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-6 py-3.5">
+            <button type="button" id="prohab-modal-prev" class="inline-flex items-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap" disabled="">← Anterior</button>
+            <button type="button" id="prohab-modal-next" class="inline-flex items-center gap-1.5 rounded-md border border-[#2C7A63] bg-[#2C7A63] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#23634F] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap">Próximo →</button>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+(function () {
+  var DEFAULT_DOC = {"title":"Prohab — Fluxo de Gestão de Moradia","tabs":[{"id":"atual","label":"Rotina Atual","accentStyle":"neutral","headerVisible":true,"headerText":"Teríamos 3 unidades envolvidas. Processo Manual sem gestão de acesso seguro","topNodes":[],"containerTitleVisible":false,"containerTitle":"","containerDashed":false,"nodes":[{"id":"cur-01","kind":"problem","code":"Etapa 01","actor":"Fornecedor (Campo + Excel)","title":"Visitas porta a porta e registro em planilhas","oneLiner":"Coleta manual sem saber férias, afastados ou desligados → gera visitas desnecessárias","icon":"alert","width":"full","steps":["Processo envolve 3 unidades na gestão de moradias.","Fornecedor faz visitas porta a porta para levantar quem mora no imóvel, se são funcionários da empresa e outros dados.","Registra tudo manualmente em planilhas (Excel), consolida os dados e encaminha ao RH."],"rules":[{"id":"cur-01-r1","label":"Dor 1 · Falta de visibilidade para o fornecedor","description":"Sem acesso ao status funcional (férias, afastamento ou desligamento), o fornecedor faz visitas desnecessárias e enfrenta dificuldade para validar a ocupação.","tone":"danger"},{"id":"cur-01-r2","label":"Como o Prohab resolve","description":"Fornecedor solicita e acompanha em tela com status integrado ao HC (Databricks) e aviso prévio antes da visita.","tone":"auto"}],"screens":[]},{"id":"cur-02","kind":"problem","code":"Etapa 02","actor":"RH (Planilhas + Fórmulas)","title":"Organização e validação manual dos moradores","oneLiner":"RH cruza várias planilhas e roda fórmulas diárias para validar quem segue ativo e apto","icon":"alert","width":"full","steps":["RH recebe os dados consolidados do fornecedor e organiza as informações das famílias.","Consulta manualmente a situação funcional dos colaboradores e avalia quem está apto ao programa.","Executa fórmulas diariamente cruzando diferentes planilhas para checar se os moradores continuam ativos."],"rules":[{"id":"cur-02-r1","label":"Dor 2 · Validações manuais pelo RH","description":"Alto esforço operacional com fórmulas diárias e cruzamento manual entre planilhas para manter os cadastros conferidos.","tone":"danger"},{"id":"cur-02-r2","label":"Como o Prohab resolve","description":"Validação automática com o HC (Databricks) na entrada, bloqueando desligados e evitando duplicidade sem fórmulas manuais.","tone":"auto"}]},{"id":"cur-03","kind":"problem","code":"Etapa 03","actor":"RH + Fornecedor (Fila em Excel)","title":"Fila de espera manual e sem comunicação em tempo real","oneLiner":"Múltiplas colunas e fórmulas · Sem critério socioeconômico · Exclusões chegam com atraso","icon":"alert","width":"full","steps":["RH gerencia a fila em planilhas com diversas colunas, atualizando bases e fórmulas periodicamente.","Qualquer mudança na situação do colaborador exige novas validações manuais para manter, aprovar ou excluir.","Falta controle centralizado de critérios socioeconômicos (como renda familiar) para priorização."],"rules":[{"id":"cur-03-r1","label":"Dor 3 · Gestão manual da fila de espera","description":"Dependência de atualização periódica de bases e fórmulas a cada alteração funcional.","tone":"warning"},{"id":"cur-03-r2","label":"Dor 4 · Falta de comunicação em tempo real","description":"Solicitações de exclusão enviadas pelo fornecedor chegam ao RH com atraso, gerando risco na fila.","tone":"danger"},{"id":"cur-03-r3","label":"Dor 5 · Ausência de controle socioeconômico estruturado","description":"Análises manuais sem regra centralizada (ex.: renda familiar) prejudicam a priorização e a transparência.","tone":"warning"},{"id":"cur-03-r4","label":"Como o Prohab resolve","description":"Fila centralizada no app com regra socioeconômica automática, histórico salvo e prazo automático de 12h para exclusões.","tone":"auto"}]},{"id":"cur-04","kind":"problem","code":"Etapa 04","actor":"RH → Fornecedor (Contemplação)","title":"Aprovação manual e acionamento para entrega do imóvel","oneLiner":"RH aprova famílias e aciona o fornecedor · Risco de contemplar quem já deveria ter saído","icon":"alert","width":"full","steps":["RH avalia e aprova as famílias em planilha para contemplação.","Aciona o fornecedor para disponibilizar o imóvel e realizar a entrega ao morador."],"rules":[{"id":"cur-04-r1","label":"Risco na ponta (reflexo dos atrasos e validações manuais)","description":"Por falta de comunicação em tempo real e checagens manuais, uma pessoa que já deveria ter sido retirada pode acabar contemplada.","tone":"danger"},{"id":"cur-04-r2","label":"Objetivo da solução (Prohab)","description":"Conectar RH e fornecedores em plataforma única, garantindo imóveis, moradores e contemplações sempre atualizados e rastreáveis.","tone":"auto"}]}],"painPoints":{"visible":true,"title":"Principais dores do negócio","items":[{"id":"pain-1","numberLabel":"1.","title":"Falta de visibilidade para o fornecedor","description":"Não sabe se o morador está de férias, afastado ou desligado — gera visitas desnecessárias.","fullWidth":false},{"id":"pain-2","numberLabel":"2.","title":"Validações manuais pelo RH","description":"Fórmulas diárias e cruzamento de várias planilhas para checar quem segue ativo e apto.","fullWidth":false},{"id":"pain-3","numberLabel":"3.","title":"Gestão manual da fila de espera","description":"Atualização periódica de bases e fórmulas; toda mudança funcional exige revalidação manual.","fullWidth":false},{"id":"pain-4","numberLabel":"4.","title":"Falta de comunicação em tempo real","description":"Pedidos de exclusão do fornecedor chegam com atraso, com risco de contemplar quem já deveria sair.","fullWidth":false},{"id":"pain-5","numberLabel":"5.","title":"Sem controle socioeconômico estruturado","description":"Falta critério centralizado (como renda familiar), dificultando priorização e transparência.","fullWidth":true}]},"objective":{"visible":true,"title":"Objetivo da solução (Prohab)","description":"Centralizar a gestão de moradias em uma única plataforma, conectando RH e fornecedores, substituindo controles manuais em planilhas por um processo integrado, rastreável e com regras automatizadas."},"legendVisible":true,"legend":[{"id":"leg-cur-1","label":"Fluxo manual atual (planilhas)","swatchKind":"problem"},{"id":"leg-cur-2","label":"Objetivo com o App Prohab","swatchKind":"objective"}]},{"id":"novo","label":"Rotina com o App","accentStyle":"emerald","headerVisible":false,"headerText":"","topNodes":[{"id":"gov-acessos","kind":"governance","code":"Perfis","actor":"Governança do App","title":"Grupos de acesso no App","oneLiner":"Gestão de acesso: KeyUser, Devs, RH e Fornecedor","icon":"key","width":"medium","rules":[{"id":"gov-r1","label":"Gestores e Desenvolvedores — Acesso KeyUser","description":"Auditorias completas do fluxo e revisão administrativa.","tone":"neutral"},{"id":"gov-r2","label":"Gestores e Desenvolvedores — Acesso ADM","description":"Senhas, perfis e ajustes técnicos do sistema.","tone":"neutral"},{"id":"gov-r3","label":"Usuários — Acesso RH (Acesso amplo)","description":"Acesso completo à operação: aprova solicitações e exclusões, efetua cadastros, gerencia fila, imóveis e entregas.","tone":"neutral"},{"id":"gov-r4","label":"Usuários — Acesso Fornecedor (Acesso restrito)","description":"Acesso exclusivo às abas de Solicitação e de Exclusão. Ambas as ações dependem de aprovação do RH.","tone":"neutral"}],"steps":[],"screens":[]}],"containerTitleVisible":true,"containerTitle":"Sistema Prohab (Aplicativo)","containerDashed":true,"nodes":[{"id":"step-02","kind":"step","code":"01","actor":"Solicitação do benefício de moradia","title":"Tela de cadastro de colaboradores na fila de espera","oneLiner":"Tela responsável pela captura dos dados mínimos que irão gerar a fila de espera","icon":"none","width":"full","screens":[],"steps":[],"rules":[]},{"id":"gate-01","kind":"gate","code":"Regra 01→02","actor":"Portão Automático","title":"Cadastro Inicial","oneLiner":"Informações iniciais de cadastro, coletam; ID do funcionário, Condição Habitacional e Grupo Prioritário","icon":"zap","width":"narrow","rules":[],"steps":[],"screens":[]},{"id":"node-1797365629760","kind":"gate","code":"Regra 01→02","actor":"Portão Automático","title":"Validação dos cadastros com Databricks via API","oneLiner":"O programa realizará consultas específicas às tabelas do Databricks, utilizando somente os dados necessários para suas funcionalidades, sem armazenar informações adicionais. Serão armazenados os dados; IDs, Endereços, CPF e Nomes","icon":"zap","width":"narrow","rules":[],"steps":[],"screens":[]},{"id":"node-1797365724378","kind":"gate","code":"Regra 01→02","actor":"Portão Automático","title":"Lista Calculada. View Databricks","oneLiner":"Após a validação do Databricks, os dados deverão retornar calculados com a pontuação por família","icon":"zap","width":"narrow","rules":[],"steps":[],"screens":[]},{"id":"node-1797364915949","kind":"step","code":"02","actor":"Fila","title":"Fila de Espera e Contemplação","oneLiner":"Fila centralizada sem planilhas. Exclusões e aprovações chegam em tempo real ao Usuário.","icon":"none","width":"full","screens":["Tela: Gestão da Fila e Contemplação (RH)","Aba: Exclusão e Aprovação (RH Aprova e Fornecedor Executa)"],"steps":["RH acompanha prioridade, tempo de espera e seleciona a família contemplada registrando aprovação e motivo.","Substitui a fila em Excel com múltiplas colunas: família aprovada entra ordenada por critérios claros e transparentes."],"rules":[{"id":"s2-r1","label":"Fornecedor executa a exclusão ou aprovação","description":"RH Notifica pré aprovação ao Fornecedor, para que ele execute e aprovação ou a exclusão\n","tone":"warning"},{"id":"s2-r2","label":"Regra automática (SLA 36h úteis)","description":"Retorno automática para a fila em 36h úteis caso o Fornecedor não realize a ação de aprovação ou exclusão, evitando atrasos na fila.","tone":"auto"}]},{"id":"node-1797365122819","kind":"gate","code":"Regra 01→02","actor":"Portão Automático","title":"Ações de exclusão ou aprovação no programa","oneLiner":"Com base na pré-análise do RH, a equipe designada registrará a aprovação ou exclusão dos colaboradores, conforme os critérios estabelecidos no Manual PROHAB.","icon":"zap","width":"narrow","rules":[{"id":"g1-r1","label":"Cadastro de acordo com a HC integrada ao Databricks","description":"Elimina o cruzamento manual de planilhas pelo RH: avalia vínculo ativo, férias, saídas e outros detalhes em tempo real.","tone":"auto"},{"id":"g1-r2","label":"Regra automática · Elegibilidade (Regra Socioeconômica) → salva histórico da fila","description":"Resolve a falta de critério estruturado (como renda familiar): exige mín. 2 funcionários ativos · Trava duplicidade · Consulta HC (Databricks) + critérios → salva histórico da fila.","tone":"auto"},{"id":"g1-r3","label":"Pessoa desligada no HC","description":"Bloqueio automático de elegibilidade → salva histórico da fila.","tone":"danger"},{"id":"g1-r4","label":"Não elegível ou incompleto","description":"Validação de documentos, históricos, disciplina/condutas e outras pendências → salva histórico da fila.","tone":"danger"}]},{"id":"node-1797367166643","kind":"gate","code":"Regra 01→02","actor":"Portão Automático","title":"Os registros serão armazenados no programa","oneLiner":"Todas as alterações, solicitações e demais ações serão registradas e armazenadas como histórico e evidências.","icon":"zap","width":"narrow","rules":[{"id":"g1-r1","label":"Cadastro de acordo com a HC integrada ao Databricks","description":"Elimina o cruzamento manual de planilhas pelo RH: avalia vínculo ativo, férias, saídas e outros detalhes em tempo real.","tone":"auto"},{"id":"g1-r2","label":"Regra automática · Elegibilidade (Regra Socioeconômica) → salva histórico da fila","description":"Resolve a falta de critério estruturado (como renda familiar): exige mín. 2 funcionários ativos · Trava duplicidade · Consulta HC (Databricks) + critérios → salva histórico da fila.","tone":"auto"},{"id":"g1-r3","label":"Pessoa desligada no HC","description":"Bloqueio automático de elegibilidade → salva histórico da fila.","tone":"danger"},{"id":"g1-r4","label":"Não elegível ou incompleto","description":"Validação de documentos, históricos, disciplina/condutas e outras pendências → salva histórico da fila.","tone":"danger"}]},{"id":"step-01","kind":"step","code":"03","actor":"Aprovação e Cadastro","title":"Cadastro dos Moradores no imóvel","oneLiner":"Substitui planilhas manuais e controles sem padrões.","icon":"none","width":"full","screens":["Aba: Solicitação (Fornecedor)","Tela: Aprovação e Cadastro (RH)"],"steps":["Substitui a coleta em planilhas (Excel): fornecedor envia a solicitação diretamente na aba de Solicitação.","RH analisa, aprova a solicitação e efetua o cadastro dos moradores no sistema."],"rules":[{"id":"s1-r1","label":"Alçada de aprovação (RH)","description":"Nenhuma solicitação enviada pelo fornecedor avança sem aprovação prévia do RH.","tone":"neutral"}]},{"id":"gate-02","kind":"gate","code":"Regra 02→03","actor":"Portão API + HC","title":"Conexão com a 4Asset para validação dos imóveis","oneLiner":"Busca Imóveis e valida a disponibilidade","icon":"zap","width":"narrow","rules":[{"id":"g2-r1","label":"Regra automática · Conecta os imóveis da 4Assets através da API (já consultado)","description":"Realiza nova validação automática em HC antes de contemplar e busca imóvel disponível na base (~2.300 casas).","tone":"auto"}]},{"id":"step-03","kind":"step","code":"04","actor":"Usuário","title":"Confirmação do Imóvel","oneLiner":"Usuário registra a confirmação da disponibilidade do imóvel e efetua o cadastro da documentação do morador","icon":"none","width":"full","screens":["Tela: Seleção de Imóvel (4Assets — RH)","Tela: Conferência de Documentos (RH)"],"steps":["Disponibilidade presencial do imóvel é confirmada e registrada pelo RH no sistema.","RH confere e valida toda a documentação obrigatória da família e do imóvel."],"rules":[{"id":"s3-r1","label":"Imóvel indisponível ou recusa","description":"RH sinaliza no app e seleciona outro imóvel disponível.","tone":"warning"}]},{"id":"node-1797419878967","kind":"gate","code":"Regra 02→03","actor":"Portão API + HC","title":"Vínculo de moradores no imóvel","oneLiner":"Cada imóvel preservará seu histórico de moradores","icon":"zap","width":"narrow","rules":[{"id":"g2-r1","label":"Regra automática · Conecta os imóveis da 4Assets através da API (já consultado)","description":"Realiza nova validação automática em HC antes de contemplar e busca imóvel disponível na base (~2.300 casas).","tone":"auto"}]},{"id":"gate-03","kind":"gate","code":"Trava 03→04","actor":"Pré-requisito","title":"Imóvel livre + Documentos todos OK","oneLiner":"A entrega só é liberada após todos os documentos estarem OK","icon":"zap","width":"narrow","rules":[{"id":"g3-r1","label":"Liberação condicionada","description":"O sistema só libera o vínculo e a entrega quando o imóvel está confirmado disponível e 100% dos documentos estão aprovados.","tone":"auto"}]},{"id":"step-04","kind":"step","code":"05","actor":"Usuário ","title":"Entrega e Ocupação","oneLiner":"Usuário registra condições da entrega e vincula os moradores ao imóvel","icon":"none","width":"full","screens":["Tela: Entrega e Ocupação (RH)"],"steps":["RH registra as condições físicas e evidências de entrega do imóvel ao morador.","Família é associada ao imóvel no sistema, mantendo imóveis e moradores atualizados em um só lugar."],"rules":[{"id":"s4-r1","label":"Regra automática · Status e Auditoria","description":"Status do imóvel muda para Ocupado · Atualiza indicadores e salva log.","tone":"auto"}]},{"id":"step-05","kind":"step","code":"06","actor":"Usuário · Aba Exclusão","title":"Acompanhamento, Saída ou Realocação","oneLiner":"Dá visibilidade ao usuário sobre o aviso de férias e saídas, evitando visitas em vão.","icon":"none","width":"full","screens":["Aba: Exclusão (Fornecedor)","Tela: Acompanhamento e Realocação (RH)"],"steps":["Elimina a falta de visibilidade em campo: notificações automáticas avisam o fornecedor sobre férias, afastamentos ou desligamentos antes das visitas.","RH acompanha a ocupação, aprova pedidos feitos na aba Exclusão e executa realocações entre imóveis."],"rules":[{"id":"s5-r1","label":"Regra automática · Aviso prévio ao fornecedor","description":"Notifica o fornecedor antes da visita (poupa deslocamento desnecessário) · Alerta divergência HC em tempo real.","tone":"auto"},{"id":"s5-r2","label":"Regra automática · Prazo de 30 dias","description":"Monitora automaticamente o prazo de 30 dias na saída de integrante.","tone":"auto"}]},{"id":"node-1797420298079","kind":"gate","code":"Trava 03→04","actor":"Pré-requisito","title":"Atualização sobre moradores","oneLiner":"O Programa terá atualizações diárias dos dados dos moradores, onde apresentará informações de saídas, férias, licenças, aposentadorias e demais status","icon":"zap","width":"narrow","rules":[{"id":"g3-r1","label":"Liberação condicionada","description":"O sistema só libera o vínculo e a entrega quando o imóvel está confirmado disponível e 100% dos documentos estão aprovados.","tone":"auto"}]},{"id":"step-06","kind":"step","code":"07","actor":"Vistoria de saída - Imóvel desocupado","title":"Vistoria final e histórico auditável","oneLiner":"Após a desocupação dos moradores, o imóvel voltará a ficar disponível. \nProcesso rastreável com logs permanentes de cada tela","icon":"shield","width":"full","screens":["Tela: Encerramento e Vistoria Final (RH)","Tela: Histórico Auditável (LGPD)"],"steps":["RH registra a desocupação e validação final, retornando o imóvel ao status Disponível.","Todo o histórico da família, do imóvel e o registro de eventos de cada tela permanecem armazenados."],"rules":[{"id":"s6-r1","label":"Auditoria permanente (LGPD)","description":"Registro completo de quem fez, quando, o que mudou, motivo e aprovações em todas as telas.","tone":"neutral"}]}],"painPoints":{"visible":false,"title":"Principais dores do negócio","items":[]},"objective":{"visible":false,"title":"Objetivo da solução (Prohab)","description":""},"legendVisible":true,"legend":[{"id":"leg-novo-1","label":"Governança / Externo","swatchKind":"governance"},{"id":"leg-novo-2","label":"Etapas no App Prohab","swatchKind":"step"},{"id":"leg-novo-3","label":"Regras automáticas entre etapas","swatchKind":"gate"}]}]};
+  var STORAGE_KEY = 'prohab_local_html_mxq416mm';
+  var doc = JSON.parse(JSON.stringify(DEFAULT_DOC));
+  try {
+    var saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      var parsed = JSON.parse(saved);
+      if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+        doc = parsed;
+      }
+    }
+  } catch (e) {}
+
+  var activeTabId = doc.tabs[0] ? doc.tabs[0].id : '';
+  var selectedId = null;
+  var isEditing = false;
+  var historyStack = [];
+  var dragInfo = null;
+
+  var rootEl = document.getElementById('prohab-root');
+  var modalEl = document.getElementById('prohab-detail-modal');
+  var modalAsideEl = document.getElementById('prohab-modal-aside');
+  var modalHeaderEl = document.getElementById('prohab-modal-header');
+  var modalBodyEl = document.getElementById('prohab-modal-body');
+  var modalPrevBtn = document.getElementById('prohab-modal-prev');
+  var modalNextBtn = document.getElementById('prohab-modal-next');
+
+  var ICONS = {
+    alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    key: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+    shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    appWindow: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+    alertCircle: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+    close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+  };
+
+  function svg(name, cls) {
+    var el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    el.setAttribute('viewBox', '0 0 24 24');
+    el.setAttribute('fill', 'none');
+    el.setAttribute('stroke', 'currentColor');
+    el.setAttribute('stroke-width', '2');
+    el.setAttribute('stroke-linecap', 'round');
+    el.setAttribute('stroke-linejoin', 'round');
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('class', cls);
+    el.innerHTML = ICONS[name] || '';
+    return el;
+  }
+
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(doc)); } catch (e) {}
+  }
+
+  function commitChange(fn) {
+    historyStack.push(JSON.stringify(doc));
+    if (historyStack.length > 30) historyStack.shift();
+    fn();
+    saveLocal();
+    render();
+    if (selectedId) renderModalById(selectedId);
+  }
+
+  function getTab() {
+    return doc.tabs.find(function (t) { return t.id === activeTabId; }) || doc.tabs[0];
+  }
+
+  function getAllNodes(tab) {
+    return (tab.topNodes || []).concat(tab.nodes || []);
+  }
+
+  function makeEditable(text, cls, multiline, placeholder, onSave) {
+    var el = document.createElement(multiline ? 'div' : 'span');
+    el.className = cls + (isEditing ? ' prohab-ed-editable' : '');
+    el.textContent = text || (isEditing ? placeholder : '');
+    if (!text && isEditing) el.style.color = '#9ca3af';
+    if (!isEditing) return el;
+
+    el.title = 'Clique para editar';
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var input = document.createElement(multiline ? 'textarea' : 'input');
+      if (!multiline) input.type = 'text';
+      input.className = 'prohab-ed-input';
+      input.value = text || '';
+      if (multiline) input.rows = 2;
+      el.replaceWith(input);
+      input.focus();
+      var finished = false;
+      function done(save) {
+        if (finished) return;
+        finished = true;
+        if (save && input.value !== text) {
+          commitChange(function () { onSave(input.value); });
+        } else {
+          render();
+          if (selectedId) renderModalById(selectedId);
+        }
+      }
+      input.addEventListener('blur', function () { done(true); });
+      input.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape') { ev.preventDefault(); done(false); }
+        else if (!multiline && ev.key === 'Enter') { ev.preventDefault(); done(true); }
+      });
+    });
+    return el;
+  }
+
+  function renderConnector(tall) {
+    var wrap = document.createElement('div');
+    wrap.className = 'flex flex-col items-center py-0.5';
+    wrap.setAttribute('aria-hidden', 'true');
+    var line = document.createElement('div');
+    line.className = (tall ? 'h-3' : 'h-2.5') + ' w-[1.5px] bg-gray-400';
+    wrap.appendChild(line);
+    wrap.appendChild(svg('arrowDown', '-mt-1 h-3.5 w-3.5 text-gray-500'));
+    return wrap;
+  }
+
+  function renderNode(node, zone, idx, total, tab) {
+    var wCls = node.width === 'narrow' ? 'w-full max-w-[540px]' : node.width === 'medium' ? 'w-full max-w-[560px]' : 'w-full';
+    var isSel = node.id === selectedId;
+    var baseCls = 'group flex ' + wCls + ' items-center justify-between gap-3 rounded-lg border text-left transition-colors ';
+    if (node.kind === 'gate') {
+      baseCls += 'border-dashed bg-white px-3.5 py-2 ' + (isSel ? 'border-[#2C7A63] ring-1 ring-[#2C7A63]' : 'border-gray-400 hover:border-[#2C7A63]');
+    } else if (node.kind === 'governance' || node.kind === 'problem') {
+      baseCls += 'px-4 py-2.5 ' + (isSel ? 'border-gray-700 bg-gray-100 ring-1 ring-gray-700' : 'border-gray-400 bg-[#F3F4F6] hover:border-gray-600');
+    } else {
+      baseCls += 'px-4 py-2.5 ' + (isSel ? 'border-[#1E634E] bg-[#D6EFE5] ring-1 ring-[#1E634E]' : 'border-[#2C7A63] bg-[#E6F4F0] hover:bg-[#DCEFE9]');
+    }
+
+    var card = document.createElement(isEditing ? 'div' : 'button');
+    if (!isEditing) card.type = 'button';
+    card.className = baseCls + (isEditing ? ' flex-col items-stretch' : '');
+
+    var row = document.createElement('div');
+    row.className = 'flex items-center justify-between gap-3 w-full';
+
+    if (node.kind === 'gate' || node.kind === 'governance') {
+      var left = document.createElement('div');
+      left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+      if (isEditing) {
+        var grip = document.createElement('span');
+        grip.className = 'prohab-ed-drag-handle';
+        grip.textContent = '⋮⋮';
+        left.appendChild(grip);
+      }
+      if (node.icon !== 'none') {
+        left.appendChild(svg(node.icon, node.kind === 'gate' ? 'h-3.5 w-3.5 shrink-0 text-[#2C7A63]' : 'h-4 w-4 shrink-0 text-gray-700'));
+      }
+      var textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0 flex-1';
+      textWrap.appendChild(makeEditable(node.title, 'text-xs font-bold text-gray-900 block ' + (isEditing ? '' : 'truncate'), false, 'Título', function (v) { node.title = v; }));
+      textWrap.appendChild(makeEditable(node.oneLiner, (node.kind === 'gate' ? 'text-[11px]' : 'text-[11.5px]') + ' leading-snug text-gray-600', true, 'Resumo', function (v) { node.oneLiner = v; }));
+      left.appendChild(textWrap);
+      row.appendChild(left);
+      if (!isEditing) row.appendChild(svg('chevron', node.kind === 'gate' ? 'h-3.5 w-3.5 shrink-0 text-gray-400' : 'h-4 w-4 shrink-0 text-gray-400'));
+    } else {
+      var left2 = document.createElement('div');
+      left2.className = 'flex items-start gap-2 min-w-0 flex-1';
+      if (isEditing) {
+        var grip2 = document.createElement('span');
+        grip2.className = 'prohab-ed-drag-handle mt-1';
+        grip2.textContent = '⋮⋮';
+        left2.appendChild(grip2);
+      }
+      var inner = document.createElement('div');
+      inner.className = 'min-w-0 flex-1';
+      var meta = document.createElement('div');
+      meta.className = 'flex items-center gap-2 text-xs ' + (node.kind === 'problem' ? 'text-gray-600' : 'text-gray-700');
+      meta.appendChild(makeEditable(node.code, 'font-mono font-bold tabular-nums ' + (node.kind === 'problem' ? 'text-gray-800' : 'text-[#1E634E]'), false, '01', function (v) { node.code = v; }));
+      var dot = document.createElement('span'); dot.textContent = '·'; meta.appendChild(dot);
+      meta.appendChild(makeEditable(node.actor, 'font-medium', false, 'Responsável', function (v) { node.actor = v; }));
+      inner.appendChild(meta);
+
+      var titleRow = document.createElement('div');
+      titleRow.className = 'mt-0.5 flex items-center gap-2 text-[14px] font-bold text-gray-900';
+      if (node.icon !== 'none') {
+        titleRow.appendChild(svg(node.icon, 'h-4 w-4 shrink-0 ' + (node.kind === 'problem' ? 'text-amber-700' : 'text-[#1E634E]')));
+      }
+      titleRow.appendChild(makeEditable(node.title, isEditing ? 'flex-1' : 'truncate', false, 'Título da etapa', function (v) { node.title = v; }));
+      inner.appendChild(titleRow);
+      inner.appendChild(makeEditable(node.oneLiner, 'mt-0.5 text-xs leading-snug ' + (node.kind === 'problem' ? 'text-gray-600' : 'text-gray-700'), true, 'Descrição', function (v) { node.oneLiner = v; }));
+      left2.appendChild(inner);
+      row.appendChild(left2);
+      if (!isEditing) row.appendChild(svg('chevron', 'h-4 w-4 shrink-0 text-gray-400'));
+    }
+
+    card.appendChild(row);
+
+    if (!isEditing) {
+      card.addEventListener('click', function () {
+        selectedId = node.id;
+        render();
+        renderModalById(node.id);
+      });
+      return card;
+    }
+
+    var strip = document.createElement('div');
+    strip.className = 'prohab-ed-strip';
+
+    var leftCtrls = document.createElement('div');
+    leftCtrls.className = 'flex flex-wrap items-center gap-1.5';
+
+    var kindSel = document.createElement('select');
+    kindSel.className = 'prohab-ed-select';
+    [['step','Etapa App'],['gate','Regra/Portão'],['governance','Governança'],['problem','Alerta/Atual']].forEach(function (opt) {
+      var o = document.createElement('option'); o.value = opt[0]; o.textContent = opt[1]; if (node.kind === opt[0]) o.selected = true; kindSel.appendChild(o);
+    });
+    kindSel.addEventListener('change', function () {
+      commitChange(function () { node.kind = kindSel.value; });
+    });
+    leftCtrls.appendChild(kindSel);
+
+    var iconSel = document.createElement('select');
+    iconSel.className = 'prohab-ed-select';
+    [['none','Sem ícone'],['alert','Alerta'],['key','Chave'],['zap','Raio'],['shield','Escudo']].forEach(function (opt) {
+      var o = document.createElement('option'); o.value = opt[0]; o.textContent = opt[1]; if (node.icon === opt[0]) o.selected = true; iconSel.appendChild(o);
+    });
+    iconSel.addEventListener('change', function () {
+      commitChange(function () { node.icon = iconSel.value; });
+    });
+    leftCtrls.appendChild(iconSel);
+
+    var rightCtrls = document.createElement('div');
+    rightCtrls.className = 'flex flex-wrap items-center gap-1.5';
+
+    var detBtn = document.createElement('button');
+    detBtn.type = 'button';
+    detBtn.className = 'prohab-ed-btn prohab-ed-btn-emerald';
+    detBtn.textContent = 'Detalhes';
+    detBtn.addEventListener('click', function () { selectedId = node.id; render(); renderModalById(node.id); });
+    rightCtrls.appendChild(detBtn);
+
+    var upBtn = document.createElement('button');
+    upBtn.type = 'button'; upBtn.className = 'prohab-ed-btn'; upBtn.textContent = '↑'; upBtn.disabled = idx === 0;
+    upBtn.addEventListener('click', function () {
+      commitChange(function () {
+        var arr = zone === 'top' ? tab.topNodes : tab.nodes;
+        var item = arr.splice(idx, 1)[0]; arr.splice(idx - 1, 0, item);
+      });
+    });
+    rightCtrls.appendChild(upBtn);
+
+    var dnBtn = document.createElement('button');
+    dnBtn.type = 'button'; dnBtn.className = 'prohab-ed-btn'; dnBtn.textContent = '↓'; dnBtn.disabled = idx === total - 1;
+    dnBtn.addEventListener('click', function () {
+      commitChange(function () {
+        var arr = zone === 'top' ? tab.topNodes : tab.nodes;
+        var item = arr.splice(idx, 1)[0]; arr.splice(idx + 1, 0, item);
+      });
+    });
+    rightCtrls.appendChild(dnBtn);
+
+    var dupBtn = document.createElement('button');
+    dupBtn.type = 'button'; dupBtn.className = 'prohab-ed-btn'; dupBtn.textContent = 'Duplicar';
+    dupBtn.addEventListener('click', function () {
+      commitChange(function () {
+        var arr = zone === 'top' ? tab.topNodes : tab.nodes;
+        var clone = JSON.parse(JSON.stringify(node));
+        clone.id = 'node-' + Date.now();
+        clone.title += ' (cópia)';
+        arr.splice(idx + 1, 0, clone);
+      });
+    });
+    rightCtrls.appendChild(dupBtn);
+
+    var delBtn = document.createElement('button');
+    delBtn.type = 'button'; delBtn.className = 'prohab-ed-btn prohab-ed-btn-danger'; delBtn.textContent = 'Apagar';
+    delBtn.addEventListener('click', function () {
+      commitChange(function () {
+        var arr = zone === 'top' ? tab.topNodes : tab.nodes;
+        arr.splice(idx, 1);
+        if (selectedId === node.id) selectedId = null;
+      });
+    });
+    rightCtrls.appendChild(delBtn);
+
+    strip.appendChild(leftCtrls);
+    strip.appendChild(rightCtrls);
+    card.appendChild(strip);
+
+    card.draggable = true;
+    card.addEventListener('dragstart', function (e) {
+      dragInfo = { zone: zone, idx: idx };
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    card.addEventListener('dragover', function (e) {
+      if (!dragInfo) return;
+      e.preventDefault();
+      card.classList.add('prohab-ed-drop-over');
+    });
+    card.addEventListener('dragleave', function () {
+      card.classList.remove('prohab-ed-drop-over');
+    });
+    card.addEventListener('drop', function (e) {
+      e.preventDefault();
+      card.classList.remove('prohab-ed-drop-over');
+      if (!dragInfo) return;
+      var from = dragInfo;
+      dragInfo = null;
+      if (from.zone === zone && from.idx === idx) return;
+      commitChange(function () {
+        var srcArr = from.zone === 'top' ? tab.topNodes : tab.nodes;
+        var dstArr = zone === 'top' ? tab.topNodes : tab.nodes;
+        var moved = srcArr.splice(from.idx, 1)[0];
+        dstArr.splice(idx, 0, moved);
+      });
+    });
+
+    return card;
+  }
+
+  function renderModalById(id) {
+    var tab = getTab();
+    var list = getAllNodes(tab);
+    var idx = list.findIndex(function (n) { return n.id === id; });
+    if (idx < 0) { modalEl.hidden = true; return; }
+    var node = list[idx];
+
+    modalEl.setAttribute('aria-label', node.title);
+    modalHeaderEl.innerHTML = '';
+    var hLeft = document.createElement('div');
+    hLeft.className = 'min-w-0 flex-1';
+    var hMeta = document.createElement('div');
+    hMeta.className = 'flex items-center gap-2 text-xs text-gray-500';
+    hMeta.appendChild(makeEditable(node.code, 'font-mono font-bold tabular-nums text-[#1E634E]', false, 'Código', function (v) { node.code = v; }));
+    var sep = document.createElement('span'); sep.textContent = '·'; hMeta.appendChild(sep);
+    hMeta.appendChild(makeEditable(node.actor, '', false, 'Ator', function (v) { node.actor = v; }));
+    hLeft.appendChild(hMeta);
+    hLeft.appendChild(makeEditable(node.title, 'mt-1 text-lg font-bold text-gray-900 block', false, 'Título', function (v) { node.title = v; }));
+    modalHeaderEl.appendChild(hLeft);
+
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'rounded-md border border-gray-300 p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900';
+    closeBtn.appendChild(svg('close', 'h-4 w-4'));
+    closeBtn.addEventListener('click', closeModal);
+    modalHeaderEl.appendChild(closeBtn);
+
+    modalBodyEl.innerHTML = '';
+    node.steps = node.steps || [];
+    node.screens = node.screens || [];
+    node.rules = node.rules || [];
+
+    if (node.steps.length > 0 || isEditing) {
+      var secS = document.createElement('section');
+      var hdrS = document.createElement('div');
+      hdrS.className = 'flex items-center justify-between gap-2';
+      var lblS = document.createElement('div');
+      lblS.className = 'text-xs font-bold text-gray-700';
+      lblS.textContent = node.kind === 'problem' ? 'Como funciona hoje' : 'Ações nesta etapa';
+      hdrS.appendChild(lblS);
+      if (isEditing) {
+        var addS = document.createElement('button');
+        addS.type = 'button'; addS.className = 'prohab-ed-btn'; addS.textContent = '+ Ação';
+        addS.addEventListener('click', function () { commitChange(function () { node.steps.push('Nova ação'); }); });
+        hdrS.appendChild(addS);
+      }
+      secS.appendChild(hdrS);
+      var ulS = document.createElement('ul');
+      ulS.className = 'mt-2.5 space-y-2';
+      node.steps.forEach(function (st, sIdx) {
+        var li = document.createElement('li');
+        li.className = 'flex items-start gap-2.5 text-sm leading-relaxed text-gray-700';
+        li.appendChild(svg('checkCircle', 'mt-0.5 h-4 w-4 shrink-0 text-[#2C7A63]'));
+        li.appendChild(makeEditable(st, 'flex-1', true, 'Ação', function (v) { node.steps[sIdx] = v; }));
+        if (isEditing) {
+          var rm = document.createElement('button');
+          rm.type = 'button'; rm.className = 'prohab-ed-btn prohab-ed-btn-danger'; rm.textContent = '×';
+          rm.addEventListener('click', function () { commitChange(function () { node.steps.splice(sIdx, 1); }); });
+          li.appendChild(rm);
+        }
+        ulS.appendChild(li);
+      });
+      secS.appendChild(ulS);
+      modalBodyEl.appendChild(secS);
+    }
+
+    if (node.screens.length > 0 || isEditing) {
+      var secSc = document.createElement('section');
+      secSc.className = 'border-t border-gray-200 pt-4';
+      var hdrSc = document.createElement('div');
+      hdrSc.className = 'flex items-center justify-between gap-2';
+      var lblSc = document.createElement('div');
+      lblSc.className = 'flex items-center gap-2 text-xs font-bold text-gray-700';
+      lblSc.appendChild(svg('appWindow', 'h-4 w-4 text-[#2C7A63]'));
+      var tSc = document.createElement('span'); tSc.textContent = 'Telas envolvidas'; lblSc.appendChild(tSc);
+      hdrSc.appendChild(lblSc);
+      if (isEditing) {
+        var addSc = document.createElement('button');
+        addSc.type = 'button'; addSc.className = 'prohab-ed-btn'; addSc.textContent = '+ Tela';
+        addSc.addEventListener('click', function () { commitChange(function () { node.screens.push('Tela: Nova Tela'); }); });
+        hdrSc.appendChild(addSc);
+      }
+      secSc.appendChild(hdrSc);
+      var ulSc = document.createElement('ul');
+      ulSc.className = 'mt-2.5 space-y-1.5';
+      node.screens.forEach(function (scr, scIdx) {
+        var li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-2 rounded-lg border border-[#2C7A63] bg-[#E6F4F0] px-3 py-2 text-xs font-semibold text-gray-900';
+        li.appendChild(makeEditable(scr, 'flex-1', false, 'Nome da tela', function (v) { node.screens[scIdx] = v; }));
+        if (isEditing) {
+          var rm = document.createElement('button');
+          rm.type = 'button'; rm.className = 'prohab-ed-btn prohab-ed-btn-danger'; rm.textContent = '×';
+          rm.addEventListener('click', function () { commitChange(function () { node.screens.splice(scIdx, 1); }); });
+          li.appendChild(rm);
+        }
+        ulSc.appendChild(li);
+      });
+      secSc.appendChild(ulSc);
+      modalBodyEl.appendChild(secSc);
+    }
+
+    if (node.rules.length > 0 || isEditing) {
+      var secR = document.createElement('section');
+      secR.className = 'border-t border-gray-200 pt-4';
+      var hdrR = document.createElement('div');
+      hdrR.className = 'flex items-center justify-between gap-2';
+      var lblR = document.createElement('div');
+      lblR.className = 'text-xs font-bold text-gray-700';
+      lblR.textContent = node.kind === 'problem' ? 'Problema vs. Solução no App' : 'Regras, automações e desvios';
+      hdrR.appendChild(lblR);
+      if (isEditing) {
+        var addR = document.createElement('button');
+        addR.type = 'button'; addR.className = 'prohab-ed-btn'; addR.textContent = '+ Regra';
+        addR.addEventListener('click', function () {
+          commitChange(function () {
+            node.rules.push({ id: 'r-' + Date.now(), label: 'Nova regra', description: 'Descrição da regra', tone: 'auto' });
+          });
+        });
+        hdrR.appendChild(addR);
+      }
+      secR.appendChild(hdrR);
+      var wrapR = document.createElement('div');
+      wrapR.className = 'mt-2.5 space-y-2.5';
+      node.rules.forEach(function (rule, rIdx) {
+        var tone = rule.tone || 'neutral';
+        var box = document.createElement('div');
+        box.className = 'rounded-lg border px-3.5 py-2.5 ' + (
+          tone === 'auto' ? 'border-[#2C7A63] bg-[#E6F4F0]' :
+          tone === 'danger' ? 'border-red-300 bg-red-50' :
+          tone === 'warning' ? 'border-amber-300 bg-amber-50' : 'border-gray-300 bg-[#F3F4F6]'
+        );
+        var tRow = document.createElement('div');
+        tRow.className = 'flex items-start justify-between gap-2 text-xs font-bold ' + (
+          tone === 'auto' ? 'text-[#1E634E]' : tone === 'danger' ? 'text-red-800' : tone === 'warning' ? 'text-amber-900' : 'text-gray-900'
+        );
+        var tLeft = document.createElement('div');
+        tLeft.className = 'flex items-start gap-2 flex-1 min-w-0';
+        tLeft.appendChild(svg(tone === 'auto' ? 'zap' : 'alertCircle', 'mt-0.5 h-3.5 w-3.5 shrink-0'));
+        tLeft.appendChild(makeEditable(rule.label, 'flex-1', false, 'Título da regra', function (v) { rule.label = v; }));
+        tRow.appendChild(tLeft);
+        if (isEditing) {
+          var rm = document.createElement('button');
+          rm.type = 'button'; rm.className = 'prohab-ed-btn prohab-ed-btn-danger'; rm.textContent = '×';
+          rm.addEventListener('click', function () { commitChange(function () { node.rules.splice(rIdx, 1); }); });
+          tRow.appendChild(rm);
+        }
+        box.appendChild(tRow);
+        box.appendChild(makeEditable(rule.description, 'mt-1 pl-5.5 text-xs leading-relaxed text-gray-700', true, 'Descrição', function (v) { rule.description = v; }));
+        if (isEditing) {
+          var toneRow = document.createElement('div');
+          toneRow.className = 'flex flex-wrap gap-1.5 mt-2';
+          [['auto','Automação'],['danger','Crítico'],['warning','Atenção'],['neutral','Neutro']].forEach(function (tOpt) {
+            var tb = document.createElement('button');
+            tb.type = 'button';
+            tb.className = 'prohab-ed-btn' + (tone === tOpt[0] ? ' prohab-ed-btn-emerald' : '');
+            tb.textContent = tOpt[1];
+            tb.addEventListener('click', function () { commitChange(function () { rule.tone = tOpt[0]; }); });
+            toneRow.appendChild(tb);
+          });
+          box.appendChild(toneRow);
+        }
+        wrapR.appendChild(box);
+      });
+      secR.appendChild(wrapR);
+      modalBodyEl.appendChild(secR);
+    }
+
+    modalPrevBtn.disabled = idx <= 0;
+    modalNextBtn.disabled = idx >= list.length - 1;
+    modalEl.hidden = false;
+  }
+
+  function closeModal() {
+    selectedId = null;
+    modalEl.hidden = true;
+    render();
+  }
+
+  function downloadSelfHtml() {
+    var html = document.documentElement.outerHTML;
+    var updatedJson = JSON.stringify(doc).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+    var nextKey = 'prohab_local_html_' + Date.now().toString(36);
+    var replaced = html.replace(/var DEFAULT_DOC = [\s\S]*?;\s*var STORAGE_KEY = '[^']*';/, function () {
+      return 'var DEFAULT_DOC = ' + updatedJson + ';\n  var STORAGE_KEY = \'' + nextKey + '\';';
+    });
+    var blob = new Blob(['<!doctype html>\n' + replaced], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Prohab_Fluxo_Editado.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function render() {
+    rootEl.innerHTML = '';
+    var tab = getTab();
+
+    // Top row: Tabs + Edit/Export buttons
+    var topRow = document.createElement('div');
+    topRow.className = 'flex flex-wrap items-center justify-between gap-3';
+
+    var tabList = document.createElement('div');
+    tabList.className = 'inline-flex rounded-lg border border-gray-300 bg-[#F3F4F6] p-1';
+    tabList.setAttribute('role', 'tablist');
+
+    doc.tabs.forEach(function (t) {
+      var isAct = t.id === tab.id;
+      var btn = document.createElement(isEditing ? 'div' : 'button');
+      if (!isEditing) btn.type = 'button';
+      var activeCls = t.accentStyle === 'emerald'
+        ? 'border border-[#2C7A63] bg-[#E6F4F0] text-[#111827]'
+        : 'border border-gray-500 bg-white text-gray-900';
+      btn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ' +
+        (isAct ? activeCls : 'border border-transparent text-gray-600 hover:text-gray-900');
+      if (isEditing) {
+        btn.style.cursor = 'pointer';
+        btn.appendChild(makeEditable(t.label, '', false, 'Aba', function (v) { t.label = v; }));
+      } else {
+        btn.textContent = t.label;
+      }
+      btn.addEventListener('click', function () {
+        if (activeTabId !== t.id) {
+          activeTabId = t.id;
+          selectedId = null;
+          render();
+        }
+      });
+      tabList.appendChild(btn);
+    });
+    topRow.appendChild(tabList);
+
+    var rightActions = document.createElement('div');
+    rightActions.className = 'flex items-center gap-2 no-print';
+
+    var editToggle = document.createElement('button');
+    editToggle.type = 'button';
+    editToggle.className = 'prohab-ed-btn ' + (isEditing ? 'prohab-ed-btn-primary' : '');
+    editToggle.textContent = isEditing ? '✓ Concluir edição' : '✎ Editar';
+    editToggle.addEventListener('click', function () {
+      isEditing = !isEditing;
+      render();
+      if (selectedId) renderModalById(selectedId);
+    });
+    rightActions.appendChild(editToggle);
+
+    var saveHtmlBtn = document.createElement('button');
+    saveHtmlBtn.type = 'button';
+    saveHtmlBtn.className = 'prohab-ed-btn prohab-ed-btn-emerald';
+    saveHtmlBtn.textContent = '⬇ Salvar HTML';
+    saveHtmlBtn.addEventListener('click', downloadSelfHtml);
+    rightActions.appendChild(saveHtmlBtn);
+
+    topRow.appendChild(rightActions);
+    rootEl.appendChild(topRow);
+
+    if (isEditing) {
+      var bar = document.createElement('div');
+      bar.className = 'prohab-ed-toolbar no-print';
+      var bLeft = document.createElement('div');
+      bLeft.className = 'flex flex-wrap items-center gap-2';
+
+      var addStepBtn = document.createElement('button');
+      addStepBtn.type = 'button'; addStepBtn.className = 'prohab-ed-btn prohab-ed-btn-emerald'; addStepBtn.textContent = '+ Nova etapa';
+      addStepBtn.addEventListener('click', function () {
+        commitChange(function () {
+          tab.nodes.push({
+            id: 'node-' + Date.now(),
+            kind: tab.accentStyle === 'emerald' ? 'step' : 'problem',
+            code: 'Nova',
+            actor: 'Responsável',
+            title: 'Nova etapa do fluxo',
+            oneLiner: 'Clique para editar a descrição',
+            icon: tab.accentStyle === 'emerald' ? 'none' : 'alert',
+            width: 'full',
+            steps: ['Descreva a ação'],
+            rules: []
+          });
+        });
+      });
+      bLeft.appendChild(addStepBtn);
+
+      var addGateBtn = document.createElement('button');
+      addGateBtn.type = 'button'; addGateBtn.className = 'prohab-ed-btn'; addGateBtn.textContent = '+ Nova regra';
+      addGateBtn.addEventListener('click', function () {
+        commitChange(function () {
+          tab.nodes.push({
+            id: 'gate-' + Date.now(),
+            kind: 'gate',
+            code: 'Regra',
+            actor: 'Portão Automático',
+            title: 'Nova validação automática',
+            oneLiner: 'Clique para editar os critérios',
+            icon: 'zap',
+            width: 'narrow',
+            rules: []
+          });
+        });
+      });
+      bLeft.appendChild(addGateBtn);
+
+      var undoBtn = document.createElement('button');
+      undoBtn.type = 'button'; undoBtn.className = 'prohab-ed-btn'; undoBtn.textContent = '↶ Desfazer';
+      undoBtn.disabled = historyStack.length === 0;
+      undoBtn.addEventListener('click', function () {
+        if (historyStack.length === 0) return;
+        doc = JSON.parse(historyStack.pop());
+        saveLocal();
+        render();
+      });
+      bLeft.appendChild(undoBtn);
+
+      bar.appendChild(bLeft);
+
+      var tip = document.createElement('span');
+      tip.className = 'text-[11px] text-gray-500';
+      tip.textContent = 'Clique nos textos para editar · Arraste ⋮⋮ para mover';
+      bar.appendChild(tip);
+      rootEl.appendChild(bar);
+    }
+
+    // Main panel
+    var panel = document.createElement('div');
+    panel.className = 'w-full rounded-xl border border-gray-300 bg-white px-5 py-6 sm:px-8 sm:py-7';
+    var inner = document.createElement('div');
+    inner.className = 'mx-auto max-w-[680px]';
+
+    if (tab.headerVisible || isEditing) {
+      var hdr = document.createElement('div');
+      hdr.className = 'mb-4 text-center';
+      if (tab.headerVisible) {
+        hdr.appendChild(makeEditable(tab.headerText, 'text-xs font-bold text-gray-800', true, 'Subtítulo do fluxo', function (v) { tab.headerText = v; }));
+      }
+      if (isEditing) {
+        var togHdr = document.createElement('button');
+        togHdr.type = 'button'; togHdr.className = 'prohab-ed-btn mt-1';
+        togHdr.textContent = tab.headerVisible ? 'Ocultar cabeçalho' : '+ Mostrar cabeçalho';
+        togHdr.addEventListener('click', function () { commitChange(function () { tab.headerVisible = !tab.headerVisible; }); });
+        hdr.appendChild(togHdr);
+      }
+      inner.appendChild(hdr);
+    }
+
+    // Top nodes
+    if (tab.topNodes && tab.topNodes.length > 0) {
+      var topWrap = document.createElement('div');
+      topWrap.className = 'flex flex-col items-center';
+      tab.topNodes.forEach(function (n, idx) {
+        topWrap.appendChild(renderNode(n, 'top', idx, tab.topNodes.length, tab));
+        topWrap.appendChild(renderConnector(true));
+      });
+      inner.appendChild(topWrap);
+    }
+
+    // Main nodes container
+    var mainOuter = document.createElement('div');
+    if (tab.containerDashed) {
+      mainOuter.className = 'rounded-xl border border-dashed border-gray-400 bg-gray-50/40 px-4 py-4 sm:px-6 sm:py-5';
+    }
+    if (tab.containerTitleVisible) {
+      mainOuter.appendChild(makeEditable(tab.containerTitle, 'mb-3 text-center text-xs font-bold text-gray-700 block', false, 'Título do bloco', function (v) { tab.containerTitle = v; }));
+    }
+    var listWrap = document.createElement('div');
+    listWrap.className = 'space-y-0';
+    tab.nodes.forEach(function (n, idx) {
+      var itemWrap = document.createElement('div');
+      itemWrap.className = 'flex flex-col items-center';
+      itemWrap.appendChild(renderNode(n, 'main', idx, tab.nodes.length, tab));
+      if (idx < tab.nodes.length - 1) {
+        itemWrap.appendChild(renderConnector(false));
+      }
+      listWrap.appendChild(itemWrap);
+    });
+    mainOuter.appendChild(listWrap);
+    inner.appendChild(mainOuter);
+
+    // Pain points
+    if (tab.painPoints && tab.painPoints.visible) {
+      var ppBox = document.createElement('div');
+      ppBox.className = 'mt-5 rounded-xl border border-dashed border-gray-400 bg-gray-50/60 p-4';
+      var ppHdr = document.createElement('div');
+      ppHdr.className = 'mb-2.5 flex items-center justify-between gap-2 text-xs font-bold text-gray-900';
+      var ppTitleLeft = document.createElement('div');
+      ppTitleLeft.className = 'flex items-center gap-2';
+      ppTitleLeft.appendChild(svg('alert', 'h-3.5 w-3.5 text-red-700'));
+      ppTitleLeft.appendChild(makeEditable(tab.painPoints.title, '', false, 'Título', function (v) { tab.painPoints.title = v; }));
+      ppHdr.appendChild(ppTitleLeft);
+      if (isEditing) {
+        var addPain = document.createElement('button');
+        addPain.type = 'button'; addPain.className = 'prohab-ed-btn'; addPain.textContent = '+ Dor';
+        addPain.addEventListener('click', function () {
+          commitChange(function () {
+            tab.painPoints.items.push({ id: 'pain-' + Date.now(), numberLabel: (tab.painPoints.items.length + 1) + '.', title: 'Nova dor', description: 'Descrição da dor', fullWidth: false });
+          });
+        });
+        ppHdr.appendChild(addPain);
+      }
+      ppBox.appendChild(ppHdr);
+
+      var ppGrid = document.createElement('div');
+      ppGrid.className = 'grid gap-2 sm:grid-cols-2';
+      tab.painPoints.items.forEach(function (item, pIdx) {
+        var card = document.createElement('div');
+        card.className = 'rounded-lg border border-gray-300 bg-white px-3 py-2 ' + (item.fullWidth ? 'sm:col-span-2' : '');
+        var pTop = document.createElement('div');
+        pTop.className = 'flex items-start justify-between gap-2 text-xs font-bold text-gray-900';
+        var pLeft = document.createElement('div');
+        pLeft.className = 'flex items-baseline gap-1 flex-1 min-w-0';
+        pLeft.appendChild(makeEditable(item.numberLabel, 'font-mono tabular-nums text-red-700', false, '1.', function (v) { item.numberLabel = v; }));
+        pLeft.appendChild(makeEditable(item.title, 'flex-1', false, 'Título', function (v) { item.title = v; }));
+        pTop.appendChild(pLeft);
+        if (isEditing) {
+          var pDel = document.createElement('button');
+          pDel.type = 'button'; pDel.className = 'prohab-ed-btn prohab-ed-btn-danger'; pDel.textContent = '×';
+          pDel.addEventListener('click', function () { commitChange(function () { tab.painPoints.items.splice(pIdx, 1); }); });
+          pTop.appendChild(pDel);
+        }
+        card.appendChild(pTop);
+        card.appendChild(makeEditable(item.description, 'mt-0.5 text-[11.5px] leading-snug text-gray-600', true, 'Descrição', function (v) { item.description = v; }));
+        ppGrid.appendChild(card);
+      });
+      ppBox.appendChild(ppGrid);
+      inner.appendChild(ppBox);
+    }
+
+    // Objective
+    if (tab.objective && tab.objective.visible) {
+      var objBox = document.createElement('div');
+      objBox.className = 'mt-3 rounded-lg border border-[#2C7A63] bg-[#E6F4F0] px-4 py-3';
+      var objHdr = document.createElement('div');
+      objHdr.className = 'flex items-center gap-2 text-xs font-bold text-[#1E634E]';
+      objHdr.appendChild(svg('target', 'h-3.5 w-3.5 shrink-0'));
+      objHdr.appendChild(makeEditable(tab.objective.title, '', false, 'Título', function (v) { tab.objective.title = v; }));
+      objBox.appendChild(objHdr);
+      objBox.appendChild(makeEditable(tab.objective.description, 'mt-1 text-xs leading-relaxed text-gray-800', true, 'Descrição', function (v) { tab.objective.description = v; }));
+      inner.appendChild(objBox);
+    }
+
+    // Legend
+    if (tab.legendVisible && tab.legend && tab.legend.length > 0) {
+      var leg = document.createElement('div');
+      leg.className = 'mt-4 flex flex-wrap items-center justify-center gap-6 text-xs text-gray-600 ' + (tab.containerDashed ? '' : 'border-t border-gray-200 pt-3.5');
+      tab.legend.forEach(function (l) {
+        var span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-2';
+        var sw = document.createElement('span');
+        if (l.swatchKind === 'step' || l.swatchKind === 'objective') sw.className = 'h-3 w-3 rounded-[2px] border border-[#2C7A63] bg-[#E6F4F0]';
+        else if (l.swatchKind === 'gate') sw.className = 'h-3 w-3 rounded-[2px] border border-dashed border-gray-400 bg-white';
+        else sw.className = 'h-3 w-3 rounded-[2px] border border-gray-400 bg-[#F3F4F6]';
+        span.appendChild(sw);
+        span.appendChild(makeEditable(l.label, '', false, 'Legenda', function (v) { l.label = v; }));
+        leg.appendChild(span);
+      });
+      inner.appendChild(leg);
+    }
+
+    panel.appendChild(inner);
+    rootEl.appendChild(panel);
+  }
+
+  modalEl.addEventListener('click', closeModal);
+  modalAsideEl.addEventListener('click', function (e) { e.stopPropagation(); });
+  modalPrevBtn.addEventListener('click', function () {
+    var list = getAllNodes(getTab());
+    var idx = list.findIndex(function (n) { return n.id === selectedId; });
+    if (idx > 0) { selectedId = list[idx - 1].id; render(); renderModalById(selectedId); }
+  });
+  modalNextBtn.addEventListener('click', function () {
+    var list = getAllNodes(getTab());
+    var idx = list.findIndex(function (n) { return n.id === selectedId; });
+    if (idx >= 0 && idx < list.length - 1) { selectedId = list[idx + 1].id; render(); renderModalById(selectedId); }
+  });
+  window.addEventListener('keydown', function (e) {
+    if (modalEl.hidden) return;
+    if (e.key === 'Escape') closeModal();
+  });
+
+  render();
+})();
+</script>
+  
+</body></html>

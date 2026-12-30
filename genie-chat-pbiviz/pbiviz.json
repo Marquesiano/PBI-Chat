@@ -1,0 +1,26 @@
+{
+  "visual": {
+    "name": "genieChat",
+    "displayName": "Genie Chat",
+    "guid": "genieChatA9F4E2C1B8D74F63902E5C11A4D8B301",
+    "visualClassName": "Visual",
+    "version": "1.0.2.0",
+    "description": "Interface moderna de chat para consultas em linguagem natural no Power BI, preparada para futura integração segura com o Databricks Genie.",
+    "supportUrl": "https://learn.microsoft.com/power-bi/developer/visuals/",
+    "gitHubUrl": ""
+  },
+  "apiVersion": "5.3.0",
+  "author": {
+    "name": "Equipe BI Corporativo",
+    "email": "bi-suporte@exemplo.local"
+  },
+  "assets": {
+    "icon": "assets/icon.png"
+  },
+  "externalJS": null,
+  "style": "style/visual.less",
+  "capabilities": "capabilities.json",
+  "dependencies": null,
+  "stringResources": [],
+  "version": "7.2.2"
+}

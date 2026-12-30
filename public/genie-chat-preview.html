@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genie Chat — Visual Power BI (.pbiviz)</title>
+  <style>
+    :root {
+      --primary: #077a9d;
+      --primary-hover: #066380;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --font: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .topbar-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 8px 14px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .workspace {
+      flex: 1;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 20px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .preview-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .size-switch {
+      display: inline-flex;
+      background-color: #e2e8f0;
+      padding: 2px;
+      border-radius: 7px;
+    }
+
+    .size-btn {
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background: #fff;
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Frame simulating Power BI canvas visual container */
+    .pbi-frame {
+      margin: 0 auto;
+      width: 100%;
+      height: 540px;
+      transition: width 220ms ease, height 220ms ease;
+    }
+
+    .pbi-frame.compact {
+      width: 340px;
+      height: 440px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .info-title {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .info-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    .info-list li {
+      margin-bottom: 6px;
+    }
+
+    .code-inline {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11.5px;
+      background: #f1f5f9;
+      color: #0b4f66;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .info-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+
+    .info-meta {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #475569;
+      margin: 0;
+    }
+
+    /* Exact mirror of visual.less for accurate preview */
+    .gc-root {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      background-color: #f8fafc;
+      color: #1e293b;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+    }
+
+    .gc-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .gc-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+
+    .gc-logo {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background-color: #077a9d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gc-title { font-size: 13.5px; font-weight: 600; line-height: 1.2; color: #0f172a; }
+    .gc-subtitle { font-size: 11px; line-height: 1.2; color: #64748b; margin-top: 2px; }
+
+    .gc-new-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      color: #334155;
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .gc-new-btn:hover { background-color: #f1f5f9; }
+
+    .gc-demo-notice {
+      flex-shrink: 0;
+      padding: 6px 14px;
+      background-color: #f1f5f9;
+      border-bottom: 1px solid #e2e8f0;
+      color: #475569;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .gc-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 14px 12px; }
+    .gc-messages { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .gc-welcome {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 24px 8px 8px;
+    }
+    .gc-welcome-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: #e6f3f7;
+      color: #077a9d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .gc-welcome-title { margin: 0 0 6px; font-size: 15.5px; font-weight: 600; color: #0f172a; }
+    .gc-welcome-desc { margin: 0 0 14px; max-width: 460px; font-size: 12.5px; line-height: 1.5; color: #64748b; }
+    .gc-examples { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 8px; }
+    .gc-example-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #334155;
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .gc-example-btn:hover { border-color: #077a9d; background-color: #f0f9fc; }
+
+    .gc-msg-row { display: flex; width: 100%; }
+    .gc-msg-user { justify-content: flex-end; }
+    .gc-msg-assistant, .gc-msg-error { justify-content: flex-start; }
+
+    .gc-bubble { max-width: 86%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .gc-msg-user .gc-bubble { background-color: #077a9d; color: #fff; border-bottom-right-radius: 4px; }
+    .gc-msg-assistant .gc-bubble { background-color: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+    .gc-msg-error .gc-bubble { background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-bottom-left-radius: 4px; }
+    .gc-bubble-text { white-space: pre-wrap; }
+    .gc-bubble-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 10.5px; opacity: 0.8; }
+    .gc-msg-user .gc-bubble-meta { color: #e0f2fe; justify-content: flex-end; }
+    .gc-msg-assistant .gc-bubble-meta { color: #64748b; padding-top: 5px; border-top: 1px solid #f1f5f9; }
+    .gc-copy-btn { padding: 1px 6px; font-family: inherit; font-size: 10.5px; color: #475569; background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
+    .gc-copy-btn:hover { background: #f1f5f9; border-color: #cbd5e1; }
+
+    .gc-table-wrap { margin-top: 10px; overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .gc-table { width: 100%; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .gc-table th { padding: 6px 9px; background: #f1f5f9; color: #334155; font-weight: 600; text-align: left; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    .gc-table td { padding: 6px 9px; color: #334155; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+    .gc-table tr:last-child td { border-bottom: none; }
+
+    .gc-loading-bubble { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; }
+    .gc-dots { display: inline-flex; gap: 3px; }
+    .gc-dots span { width: 5px; height: 5px; border-radius: 50%; background: #077a9d; animation: gc-bounce 1.2s infinite ease-in-out; }
+    .gc-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .gc-dots span:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes gc-bounce {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1); }
+    }
+    .gc-loading-label { font-size: 12px; color: #475569; }
+
+    .gc-composer-wrap { flex-shrink: 0; padding: 10px 12px; background: #fff; border-top: 1px solid #e5e7eb; }
+    .gc-composer { max-width: 780px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; }
+    .gc-input {
+      flex: 1; min-width: 0; min-height: 38px; max-height: 112px; padding: 8px 11px;
+      font-family: inherit; font-size: 12.5px; line-height: 1.45; color: #0f172a;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; resize: none; outline: none;
+    }
+    .gc-input:focus { background: #fff; border-color: #077a9d; box-shadow: 0 0 0 2px rgba(7, 122, 157, 0.14); }
+    .gc-send-btn {
+      flex-shrink: 0; height: 38px; padding: 0 13px; display: inline-flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 12.5px; font-weight: 600; color: #fff;
+      background: #077a9d; border: none; border-radius: 9px; cursor: pointer;
+    }
+    .gc-send-btn:hover:not(:disabled) { background: #066380; }
+    .gc-send-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .gc-footer-meta { max-width: 780px; margin: 5px auto 0; display: flex; justify-content: space-between; font-size: 10.5px; color: #94a3b8; }
+
+    .pbi-frame.compact .gc-new-btn-label,
+    .pbi-frame.compact .gc-send-label,
+    .pbi-frame.compact .gc-hint,
+    .pbi-frame.compact .gc-subtitle { display: none; }
+    .pbi-frame.compact .gc-send-btn { width: 38px; padding: 0; justify-content: center; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .pbi-frame.compact { width: 100%; max-width: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-badge" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="topbar-title">Genie Chat — Visual Power BI (.pbiviz)</div>
+          <div class="topbar-sub">Pacote v1.0.2.0 compilado com SDK oficial (API 5.3.0)</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <a class="btn btn-secondary" href="/api/pbiviz/source-zip">
+          Baixar código-fonte (.zip)
+        </a>
+        <a class="btn btn-primary" href="/api/pbiviz/download">
+          Baixar GenieChat.pbiviz
+        </a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="preview-shell">
+        <div class="preview-controls">
+          <span>Prévia interativa exata do visual dentro do Power BI</span>
+          <div class="size-switch" role="group" aria-label="Tamanho do visual">
+            <button type="button" class="size-btn active" id="sizeWide">Painel amplo</button>
+            <button type="button" class="size-btn" id="sizeCompact">Tile compacto (340px)</button>
+          </div>
+        </div>
+
+        <div class="pbi-frame" id="pbiFrame">
+          <div class="gc-root">
+            <header class="gc-header">
+              <div class="gc-brand">
+                <div class="gc-logo" aria-hidden="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <div class="gc-title">Genie Chat</div>
+                  <div class="gc-subtitle">Modo demonstrativo</div>
+                </div>
+              </div>
+              <button type="button" class="gc-new-btn" id="newBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"></path></svg>
+                <span class="gc-new-btn-label">Nova conversa</span>
+              </button>
+            </header>
+
+            <div class="gc-demo-notice">
+              Respostas simuladas para demonstração. Nenhuma conexão externa ou token é usado nesta versão.
+            </div>
+
+            <div class="gc-scroll" id="scrollEl">
+              <div class="gc-messages" id="messagesEl"></div>
+            </div>
+
+            <footer class="gc-composer-wrap">
+              <form class="gc-composer" id="formEl">
+                <textarea class="gc-input" id="inputEl" rows="1" placeholder="Digite sua pergunta..."></textarea>
+                <button class="gc-send-btn" id="sendBtn" type="submit" disabled>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"></path></svg>
+                  <span class="gc-send-label">Enviar</span>
+                </button>
+              </form>
+              <div class="gc-footer-meta">
+                <span class="gc-hint">Enter envia · Shift+Enter quebra linha</span>
+                <span id="sessionNote">Nova conversa</span>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <aside class="info-card">
+        <h2 class="info-title">Como importar no Power BI Desktop</h2>
+        <ol class="info-list">
+          <li>Clique em <strong>Baixar GenieChat.pbiviz</strong> no topo.</li>
+          <li>No Power BI Desktop, acesse <strong>Visualizações → ... → Importar um visual de um arquivo</strong>.</li>
+          <li>Selecione o arquivo <span class="code-inline">.pbiviz</span> baixado e confirme.</li>
+          <li>Adicione <strong>Genie Chat</strong> ao canvas — não exige campos de dados.</li>
+        </ol>
+
+        <hr class="info-divider" />
+
+        <h2 class="info-title">Integração futura com Databricks Genie</h2>
+        <p class="info-meta">
+          O ponto de integração fica isolado em <span class="code-inline">src/genieClient.ts</span>.
+          Na v1 o visual usa <span class="code-inline">DemoGenieTransport</span> (100% local e sem rede).
+          O esqueleto <span class="code-inline">CorporateBackendGenieTransport</span> já está preparado para apontar para um backend corporativo autorizado (OAuth/Entra ID) sem expor tokens no <span class="code-inline">.pbiviz</span>.
+        </p>
+
+        <hr class="info-divider" />
+
+        <p class="info-meta">
+          <strong>Segurança:</strong> nenhum token, senha ou campo de credencial foi incluído no visual.
+          O projeto usa apenas o SDK oficial (<span class="code-inline">powerbi-visuals-api</span> + <span class="code-inline">powerbi-visuals-tools</span>).
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const EXAMPLES = [
+        "Quantos planos de ação em atraso a Dir de Riscos tem em 2026?",
+        "Mostre uma tabela resumo comparando o mês anterior e atual",
+      ];
+      let convId = null;
+      let busy = false;
+      let loadingNode = null;
+
+      const frameEl = document.getElementById("pbiFrame");
+      const sizeWide = document.getElementById("sizeWide");
+      const sizeCompact = document.getElementById("sizeCompact");
+      const scrollEl = document.getElementById("scrollEl");
+      const messagesEl = document.getElementById("messagesEl");
+      const formEl = document.getElementById("formEl");
+      const inputEl = document.getElementById("inputEl");
+      const sendBtn = document.getElementById("sendBtn");
+      const newBtn = document.getElementById("newBtn");
+      const sessionNote = document.getElementById("sessionNote");
+
+      function nowStr() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      }
+
+      function sync() {
+        inputEl.disabled = busy;
+        sendBtn.disabled = busy || !inputEl.value.trim();
+        sessionNote.textContent = convId ? "Conversa ativa na sessão" : "Nova conversa";
+      }
+
+      function scrollBottom() {
+        requestAnimationFrame(function () { scrollEl.scrollTop = scrollEl.scrollHeight; });
+      }
+
+      function renderWelcome() {
+        messagesEl.textContent = "";
+        const w = document.createElement("div");
+        w.className = "gc-welcome";
+        const icon = document.createElement("div");
+        icon.className = "gc-welcome-icon";
+        icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path></svg>';
+        const h = document.createElement("h2");
+        h.className = "gc-welcome-title";
+        h.textContent = "Como posso ajudar com seus dados?";
+        const p = document.createElement("p");
+        p.className = "gc-welcome-desc";
+        p.textContent = "Digite uma pergunta em português. O histórico é mantido durante esta sessão e você pode iniciar uma nova conversa quando quiser.";
+        const ex = document.createElement("div");
+        ex.className = "gc-examples";
+        EXAMPLES.forEach(function (txt) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "gc-example-btn";
+          b.textContent = txt;
+          b.onclick = function () {
+            if (busy) return;
+            inputEl.value = txt;
+            sync();
+            send();
+          };
+          ex.appendChild(b);
+        });
+        w.append(icon, h, p, ex);
+        messagesEl.appendChild(w);
+      }
+
+      function appendMsg(role, text, table) {
+        const w = messagesEl.querySelector(".gc-welcome");
+        if (w) w.remove();
+        const row = document.createElement("div");
+        row.className = "gc-msg-row gc-msg-" + role;
+        const bubble = document.createElement("div");
+        bubble.className = "gc-bubble";
+        const t = document.createElement("div");
+        t.className = "gc-bubble-text";
+        t.textContent = text;
+        bubble.appendChild(t);
+        if (table) {
+          const tw = document.createElement("div");
+          tw.className = "gc-table-wrap";
+          const tbl = document.createElement("table");
+          tbl.className = "gc-table";
+          const thead = document.createElement("thead");
+          const htr = document.createElement("tr");
+          table.columns.forEach(function (c) {
+            const th = document.createElement("th");
+            th.textContent = c;
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          tbl.appendChild(thead);
+          const tbody = document.createElement("tbody");
+          table.rows.forEach(function (rv) {
+            const tr = document.createElement("tr");
+            rv.forEach(function (cell) {
+              const td = document.createElement("td");
+              td.textContent = cell;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          tw.appendChild(tbl);
+          bubble.appendChild(tw);
+        }
+        const meta = document.createElement("div");
+        meta.className = "gc-bubble-meta";
+        const info = document.createElement("span");
+        info.textContent = role === "user" ? "Você · " + nowStr() : role === "error" ? "Aviso · " + nowStr() : "Genie Chat (Simulado) · " + nowStr();
+        meta.appendChild(info);
+        if (role === "assistant") {
+          const cb = document.createElement("button");
+          cb.type = "button";
+          cb.className = "gc-copy-btn";
+          cb.textContent = "Copiar";
+          cb.onclick = function () {
+            navigator.clipboard?.writeText(text).then(function () {
+              cb.textContent = "Copiado";
+              setTimeout(function () { cb.textContent = "Copiar"; }, 1600);
+            });
+          };
+          meta.appendChild(cb);
+        }
+        bubble.appendChild(meta);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+        scrollBottom();
+      }
+
+      function showLoading() {
+        loadingNode = document.createElement("div");
+        loadingNode.className = "gc-msg-row gc-msg-assistant";
+        loadingNode.innerHTML = '<div class="gc-bubble gc-loading-bubble"><div class="gc-dots"><span></span><span></span><span></span></div><span class="gc-loading-label">Gerando resposta demonstrativa...</span></div>';
+        messagesEl.appendChild(loadingNode);
+        scrollBottom();
+      }
+
+      function send() {
+        const q = inputEl.value.trim();
+        if (!q || busy) return;
+        appendMsg("user", q);
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+        busy = true;
+        sync();
+        showLoading();
+        const lower = q.toLowerCase();
+        setTimeout(function () {
+          if (loadingNode) loadingNode.remove();
+          loadingNode = null;
+          convId = convId || "demo-session";
+          if (lower.includes("erro")) {
+            appendMsg("error", "Simulação de erro: não foi possível concluir a consulta. Tente novamente ou inicie uma nova conversa.");
+          } else if (lower.includes("atraso") || lower.includes("plano") || lower.includes("risco")) {
+            appendMsg(
+              "assistant",
+              "[Resposta demonstrativa — sem conexão real com o Databricks]\n\nEste é um exemplo de como o Genie Chat exibirá respostas textuais acompanhadas de tabelas quando estiver conectado ao backend corporativo autorizado.\n\nContexto da conversa mantido nesta sessão para perguntas de acompanhamento.",
+              {
+                columns: ["Área (exemplo)", "Em atraso", "No prazo", "Total"],
+                rows: [["Riscos Corporativos", "7", "21", "28"], ["Controladoria Local", "4", "15", "19"], ["Compliance", "2", "11", "13"]]
+              }
+            );
+          } else if (lower.includes("tabela") || lower.includes("resumo")) {
+            appendMsg(
+              "assistant",
+              "[Resposta demonstrativa — sem conexão real com o Databricks]\n\nAbaixo está uma prévia do formato tabular que será usado para apresentar retornos estruturados do Genie:",
+              {
+                columns: ["Indicador (simulado)", "Mês anterior", "Atual", "Variação"],
+                rows: [["Itens concluídos", "142", "158", "+11,3%"], ["Pendências abertas", "34", "29", "-14,7%"], ["Tempo médio", "4,2 d", "3,8 d", "-9,5%"]]
+              }
+            );
+          } else {
+            appendMsg(
+              "assistant",
+              '[Resposta demonstrativa — sem conexão real com o Databricks]\n\nRecebi sua pergunta: "' + q + '".\n\nNesta primeira versão do visual Genie Chat, nenhuma consulta real é enviada para fora do Power BI. Experimente perguntar por "planos em atraso", "tabela resumo" ou "erro".'
+            );
+          }
+          busy = false;
+          sync();
+          inputEl.focus();
+        }, 850);
+      }
+
+      formEl.addEventListener("submit", function (e) { e.preventDefault(); send(); });
+      inputEl.addEventListener("input", function () {
+        inputEl.style.height = "auto";
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 112) + "px";
+        sync();
+      });
+      inputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
+      });
+      newBtn.addEventListener("click", function () {
+        convId = null;
+        busy = false;
+        if (loadingNode) loadingNode.remove();
+        renderWelcome();
+        sync();
+      });
+      sizeWide.onclick = function () {
+        frameEl.classList.remove("compact");
+        sizeWide.classList.add("active");
+        sizeCompact.classList.remove("active");
+      };
+      sizeCompact.onclick = function () {
+        frameEl.classList.add("compact");
+        sizeCompact.classList.add("active");
+        sizeWide.classList.remove("active");
+      };
+
+      renderWelcome();
+      sync();
+    })();
+  </script>
+</body>
+</html>

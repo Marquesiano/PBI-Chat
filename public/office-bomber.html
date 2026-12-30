@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Office Bomber — A Batalha da Mesa Única</title>
+  <meta name="description" content="Bomberman de escritório com os 8 lutadores de Office Fighter II, campanha de 6 fases contra bots inteligentes e multiplayer online em tempo real." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #060a14;
+      --bg-1: #0c1324;
+      --bg-2: #121c33;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #facc15;
+      --danger: #ef4444;
+      --ok: #10b981;
+      --purple: #c084fc;
+      --font-display: 'Chakra Petch', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(900px 500px at 85% 110%, rgba(239, 68, 68, 0.12), transparent 60%),
+        var(--bg-0);
+      color: var(--text);
+      font-family: var(--font-display);
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px 24px;
+      gap: 12px;
+    }
+
+    /* Top Header */
+    .topbar {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: clamp(20px, 2.8vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #f8fafc 0%, #38bdf8 55%, #facc15 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(18, 28, 51, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); background: rgba(24, 38, 69, 0.95); }
+
+    /* Menu Layout */
+    .screen { width: 100%; max-width: 1120px; }
+    .hidden { display: none !important; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      background: rgba(12, 19, 36, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .mode-tab:hover { border-color: rgba(148, 163, 184, 0.4); color: var(--text); }
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.28), rgba(18, 28, 51, 0.95));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25) inset;
+    }
+    .mode-tab strong { display: block; font-size: 14px; letter-spacing: 0.03em; text-transform: uppercase; }
+    .mode-tab span { display: block; font-family: var(--font-mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .mode-tab.active span { color: #bae6fd; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(12, 19, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #e2e8f0;
+    }
+    .panel-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fighter Picker Grid */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .fighter-card {
+      position: relative;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+      overflow: hidden;
+    }
+    .fighter-card:hover { transform: translateY(-2px); border-color: rgba(148, 163, 184, 0.45); }
+    .fighter-card.selected-p1 {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.2), rgba(18, 28, 51, 0.98));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+    .fighter-card.selected-p2 {
+      border-color: #f97316;
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.2), rgba(18, 28, 51, 0.98));
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.22);
+    }
+    .fighter-card.selected-both {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(249, 115, 22, 0.22));
+    }
+
+    .fighter-card img {
+      width: 100%;
+      aspect-ratio: 3 / 3.4;
+      object-fit: cover;
+      object-position: top center;
+      border-radius: 7px;
+      background: #090f1d;
+    }
+    .fighter-name {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+    .fighter-role {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.2;
+      height: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      width: 100%;
+    }
+    .corner-tag {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: #020617;
+      background: var(--accent);
+    }
+    .corner-tag.p2 { left: auto; right: 5px; background: #fb923c; }
+
+    .selected-preview {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: rgba(6, 10, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .selected-quote {
+      font-size: 13px;
+      color: #e2e8f0;
+      font-style: italic;
+    }
+    .selected-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .pick-toggle {
+      display: flex;
+      gap: 6px;
+    }
+    .pick-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pick-btn.active.p1 { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .pick-btn.active.p2 { border-color: #fb923c; color: #fb923c; background: rgba(249, 115, 22, 0.14); }
+
+    /* Campaign Stages Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stage-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      position: relative;
+      color: var(--text);
+    }
+    .stage-card:hover:not(.locked) { border-color: rgba(148, 163, 184, 0.5); }
+    .stage-card.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(18, 28, 51, 0.96));
+    }
+    .stage-card.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .stage-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gold);
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+    }
+    .stage-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+    .stage-detail {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .stage-unlocks {
+      margin-top: 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #7dd3fc;
+    }
+
+    /* Arena Picker */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .arena-card {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      cursor: pointer;
+      background: var(--bg-2);
+      transition: border-color 0.15s;
+    }
+    .arena-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35) inset; }
+    .arena-card img { width: 100%; height: 54px; object-fit: cover; display: block; }
+    .arena-card span {
+      display: block;
+      padding: 5px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .form-row label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .text-input, .select-input {
+      width: 100%;
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .text-input:focus, .select-input:focus { border-color: var(--accent); }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.28);
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: scale(0.985); }
+    .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--bg-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .secondary-btn:hover { border-color: var(--border-strong); }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Online Lobby */
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #060b16;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .room-code-val {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+    }
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .member-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .member-item img {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      object-fit: cover;
+      object-position: top center;
+      background: #060b16;
+    }
+    .member-info { flex: 1; min-width: 0; }
+    .member-name { font-size: 14px; font-weight: 700; line-height: 1.1; }
+    .member-sub { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+    .member-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .notice-box {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(127, 29, 29, 0.25);
+      color: #fca5a5;
+    }
+    .notice-box.ok {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(6, 78, 59, 0.28);
+      color: #6ee7b7;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* Controls & Items Panel */
+    .controls-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .controls-grid.single-col { grid-template-columns: 1fr; }
+    .ctrl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(6, 10, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+    }
+    .ctrl-row span { color: var(--muted); white-space: nowrap; }
+    .ctrl-keys { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    kbd {
+      display: inline-block;
+      background: #16223b;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.3;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .item-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(6, 10, 20, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #e2e8f0;
+    }
+    .item-chip.locked { opacity: 0.42; }
+    .item-badge {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      border: 1.5px solid currentColor;
+    }
+    .item-text { min-width: 0; line-height: 1.15; }
+    .item-text small { display: block; font-size: 8.5px; color: var(--muted); }
+    @media (max-width: 640px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .items-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Game Screen */
+    .game-wrap {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hud-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 19, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .hud-players {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hud-players.right { justify-content: flex-end; }
+
+    .hud-card {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px 4px 5px;
+      min-width: 128px;
+    }
+    .hud-card.dead { opacity: 0.38; filter: grayscale(1); }
+    .hud-card.you { border-color: var(--accent); }
+    .hud-card img {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: top center;
+      background: #060b16;
+    }
+    .hud-info { min-width: 0; line-height: 1.1; }
+    .hud-name {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-wins {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-items {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #cbd5e1;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .hud-items span { font-weight: 700; }
+
+    .hud-center {
+      text-align: center;
+      min-width: 104px;
+    }
+    .hud-stage {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .hud-timer {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .hud-timer.danger { color: var(--danger); }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 15 / 11;
+      background: #050811;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .overlay-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(12, 19, 36, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+    .overlay-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .overlay-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 4px 0 8px;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+    .overlay-portrait {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: top center;
+      border: 2px solid var(--gold);
+      margin: 6px auto 10px;
+      display: block;
+      background: #060b16;
+    }
+    .overlay-desc {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .unlock-banner {
+      background: rgba(14, 116, 144, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #bae6fd;
+    }
+
+    /* Mobile Touch Controls */
+    .touch-controls {
+      display: none;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 4px;
+      user-select: none;
+      touch-action: none;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(3, 48px);
+      gap: 4px;
+    }
+    .touch-btn {
+      background: rgba(18, 28, 51, 0.92);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .touch-btn:active { background: rgba(56, 189, 248, 0.35); }
+    .touch-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .action-btn {
+      min-width: 118px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1px solid #ef4444;
+      background: rgba(185, 28, 28, 0.35);
+      color: #fef2f2;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .action-btn.remote {
+      border-color: var(--purple);
+      background: rgba(126, 34, 206, 0.35);
+      color: #f3e8ff;
+      height: 44px;
+      font-size: 13px;
+    }
+
+    .game-footer-hint {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .menu-grid { grid-template-columns: 1fr; }
+      .mode-tabs { grid-template-columns: repeat(2, 1fr); }
+      .hud-bar { grid-template-columns: 1fr; text-align: center; }
+      .hud-players, .hud-players.right { justify-content: center; }
+      .hud-card { min-width: 108px; }
+    }
+    @media (max-width: 640px) {
+      .roster-grid { grid-template-columns: repeat(2, 1fr); }
+      .touch-controls { display: flex; }
+      .game-footer-hint { display: none; }
+    }
+    @media (pointer: coarse) {
+      .touch-controls { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand" id="btnHomeBrand" title="Voltar ao menu">
+        <div class="brand-title">Office Bomber</div>
+        <div class="brand-sub">A Batalha da Mesa Única</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn hidden" id="btnBackMenu">← Menu</button>
+        <button class="icon-btn" id="btnSound">Som: ON</button>
+      </div>
+    </header>
+
+    <!-- MENU SCREEN -->
+    <main class="screen" id="menuScreen">
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="campaign">
+          <strong>Campanha (Fases)</strong>
+          <span>6 fases · bots &amp; novos itens</span>
+        </button>
+        <button class="mode-tab" data-mode="vs2p">
+          <strong>Versus 2P</strong>
+          <span>Mesmo teclado + bots</span>
+        </button>
+        <button class="mode-tab" data-mode="duel">
+          <strong>Duelo 1v1</strong>
+          <span>Mano a mano contra CPU</span>
+        </button>
+        <button class="mode-tab" data-mode="online">
+          <strong>Online</strong>
+          <span>Salas com código e link</span>
+        </button>
+      </div>
+
+      <div class="menu-grid">
+        <!-- Left: Fighter Roster -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Escolha seu Lutador</span>
+            <span class="panel-meta" id="rosterHint">8 personagens originais</span>
+          </div>
+          <div class="roster-grid" id="rosterGrid"></div>
+          <div class="selected-preview">
+            <div>
+              <div class="selected-meta" id="previewMeta">P1 · MIGUEL</div>
+              <div class="selected-quote" id="previewQuote">“Tem indicador novo na área, tá sabendo?”</div>
+            </div>
+            <div class="pick-toggle hidden" id="p2PickToggle">
+              <button class="pick-btn active p1" data-slot="p1">P1</button>
+              <button class="pick-btn p2" data-slot="p2">P2</button>
+            </div>
+          </div>
+          <div class="controls-box">
+            <div>
+              <div class="sub-label" id="controlsHeading">Controles · Office Bomber</div>
+              <div class="controls-grid" id="menuControlsGrid"></div>
+            </div>
+            <div>
+              <div class="sub-label" id="itemsHeading">Itens desta Arena</div>
+              <div class="items-grid" id="menuItemsGrid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Mode Setup Panel -->
+        <section class="panel">
+          <!-- Campaign Setup -->
+          <div id="setupCampaign">
+            <div class="panel-header">
+              <span class="panel-title">Fases da Campanha</span>
+              <span class="panel-meta" id="campaignProgress">Liberado: 1/6</span>
+            </div>
+            <div class="stage-grid" id="stageGrid"></div>
+            <button class="primary-btn" id="btnStartCampaign">Iniciar Fase 1</button>
+          </div>
+
+          <!-- Local Setup (vs2p / duel) -->
+          <div id="setupLocal" class="hidden">
+            <div class="panel-header">
+              <span class="panel-title" id="localSetupTitle">Configurar Partida</span>
+              <span class="panel-meta">Melhor de 3 rounds</span>
+            </div>
+            <div class="arena-grid" id="localArenaGrid"></div>
+            <div class="form-row">
+              <label for="localDifficulty">Dificuldade dos Bots</label>
+              <select class="select-input" id="localDifficulty">
+                <option value="easy">Fácil</option>
+                <option value="normal" selected>Normal</option>
+                <option value="hard">Difícil</option>
+              </select>
+            </div>
+            <button class="primary-btn" id="btnStartLocal">Começar Partida</button>
+          </div>
+
+          <!-- Online Setup -->
+          <div id="setupOnline" class="hidden">
+            <div class="panel-header">
+              <span class="panel-title">Multiplayer Online</span>
+              <span class="panel-meta" id="wsStatus">Conectando...</span>
+            </div>
+            <div class="notice-box hidden" id="onlineNotice"></div>
+
+            <!-- Not in a room yet -->
+            <div id="onlineJoinBox">
+              <div class="form-row">
+                <label for="onlineName">Seu Nome</label>
+                <input class="text-input" id="onlineName" maxlength="14" placeholder="Ex: Miguel" />
+              </div>
+              <button class="primary-btn" id="btnCreateRoom" style="margin-bottom:12px;">Criar Sala Online</button>
+              <div class="form-row">
+                <label for="onlineRoomInput">Ou entre com o código da sala</label>
+                <input class="text-input" id="onlineRoomInput" maxlength="5" placeholder="EX: AB3K9" style="text-transform:uppercase;letter-spacing:0.14em;" />
+              </div>
+              <button class="secondary-btn" id="btnJoinRoom">Entrar na Sala</button>
+            </div>
+
+            <!-- Inside a room -->
+            <div id="onlineLobbyBox" class="hidden">
+              <div class="room-code-box">
+                <div>
+                  <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);">CÓDIGO DA SALA</div>
+                  <div class="room-code-val" id="lobbyCode">-----</div>
+                </div>
+                <button class="icon-btn" id="btnCopyInvite">Copiar Link</button>
+              </div>
+              <div class="member-list" id="lobbyMembers"></div>
+
+              <div id="hostControls">
+                <div class="form-row">
+                  <label for="onlineArena">Arena</label>
+                  <select class="select-input" id="onlineArena">
+                    <option value="ice">Mesa Congelada</option>
+                    <option value="parking">Estacionamento</option>
+                    <option value="torii">Portal Japonês</option>
+                    <option value="random">Aleatória</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="onlineDifficulty">Dificuldade dos Bots</label>
+                  <select class="select-input" id="onlineDifficulty">
+                    <option value="easy">Fácil</option>
+                    <option value="normal" selected>Normal</option>
+                    <option value="hard">Difícil</option>
+                  </select>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" id="onlineFillBots" checked />
+                  Completar sala com bots (até 4)
+                </label>
+                <button class="primary-btn" id="btnStartOnline" style="margin-bottom:8px;">Iniciar Partida Online</button>
+              </div>
+              <div id="guestWaitMsg" class="notice-box ok hidden" style="text-align:center;">
+                Aguardando o anfitrião iniciar a partida...
+              </div>
+              <button class="secondary-btn" id="btnLeaveRoom">Sair da Sala</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- GAME SCREEN -->
+    <main class="screen hidden" id="gameScreen">
+      <div class="game-wrap">
+        <div class="hud-bar">
+          <div class="hud-players" id="hudLeft"></div>
+          <div class="hud-center">
+            <div class="hud-stage" id="hudStage">FASE 1/6</div>
+            <div class="hud-timer" id="hudTimer">2:00</div>
+          </div>
+          <div class="hud-players right" id="hudRight"></div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="gameCanvas" width="900" height="660"></canvas>
+          <div class="overlay hidden" id="gameOverlay">
+            <div class="overlay-card">
+              <div class="overlay-tag" id="overlayTag">ROUND FINALIZADO</div>
+              <div class="overlay-title" id="overlayTitle">VITÓRIA!</div>
+              <img class="overlay-portrait hidden" id="overlayPortrait" referrerpolicy="no-referrer" alt="" />
+              <div class="overlay-desc" id="overlayDesc"></div>
+              <div class="unlock-banner hidden" id="overlayUnlock"></div>
+              <div class="btn-row" id="overlayActions"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="touch-controls" id="touchControls">
+          <div class="dpad">
+            <div></div>
+            <button class="touch-btn" data-dir="up">▲</button>
+            <div></div>
+            <button class="touch-btn" data-dir="left">◄</button>
+            <div></div>
+            <button class="touch-btn" data-dir="right">►</button>
+            <div></div>
+            <button class="touch-btn" data-dir="down">▼</button>
+            <div></div>
+          </div>
+          <div class="touch-actions">
+            <button class="action-btn remote hidden" id="btnTouchDetonate">DETONAR</button>
+            <button class="action-btn" id="btnTouchBomb">BOMBA</button>
+          </div>
+        </div>
+
+        <div class="game-footer-hint" id="footerHint">
+          Mover: WASD ou Setas · Bomba: Espaço ou Enter · Detonar remoto: E, Q ou Shift Dir. · Chutar: andar contra a bomba
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      // ---------- Constants & Assets ----------
+      const COLS = 15;
+      const ROWS = 11;
+      const TILE = 60;
+      const ROUND_TIME = 120;
+      const BOMB_FUSE = 2.4;
+      const REMOTE_FUSE = 10.0;
+      const FLAME_DURATION = 0.52;
+      const WINS_TO_CHAMPION = 2;
+
+      const TILE_EMPTY = 0;
+      const TILE_WALL = 1;
+      const TILE_CRATE = 2;
+      const TILE_SUDDEN = 3;
+
+      const FIGHTERS = [
+        {
+          id: 'will', name: 'WILL', role: 'Da Limpeza',
+          quote: '“Área limpa!”', src: '/assets/fighters/will_portrait.png',
+          c1: '#38bdf8', c2: '#1d4ed8', shirt: '#1e3a5f',
+          head: { sx: 80, sy: 22, sw: 86, sh: 86 },
+        },
+        {
+          id: 'gabriel', name: 'GABRIEL', role: 'Ex-Praga',
+          quote: '“Só atrasou meu passeio com o Miguel.”', src: '/assets/fighters/gabriel_portrait.png',
+          c1: '#a3e635', c2: '#4d7c0f', shirt: '#c4ae93',
+          head: { sx: 96, sy: 10, sw: 88, sh: 88 },
+        },
+        {
+          id: 'angolek', name: 'ANGOLEK', role: 'O Mascote Clandestino',
+          quote: '“Tô fraco nada... fraco é esse teu combo!”', src: '/assets/fighters/angolek_portrait.png',
+          c1: '#facc15', c2: '#ef4444', shirt: '#1d3c5c',
+          head: { sx: 38, sy: 0, sw: 144, sh: 144 },
+        },
+        {
+          id: 'caio', name: 'CAIO', role: 'Of The Laundry',
+          quote: '“Mais um cliente satisfeito!”', src: '/assets/fighters/caio_portrait.png',
+          c1: '#38bdf8', c2: '#0284c7', shirt: '#475c6c',
+          head: { sx: 74, sy: 22, sw: 90, sh: 90 },
+        },
+        {
+          id: 'paulo', name: 'PAULO', role: 'Projetos',
+          quote: '“17:01, Trabalhei demais hoje.”', src: '/assets/fighters/paulo_portrait.png',
+          c1: '#f59e0b', c2: '#dc2626', shirt: '#cbd5e1',
+          head: { sx: 72, sy: 20, sw: 88, sh: 88 },
+        },
+        {
+          id: 'edgar', name: 'EDGAR', role: 'Segurança Eletrônica',
+          quote: '“Não tem corage.”', src: '/assets/fighters/edgar_portrait.png',
+          c1: '#ef4444', c2: '#991b1b', shirt: '#1f242d',
+          head: { sx: 72, sy: 22, sw: 88, sh: 88 },
+        },
+        {
+          id: 'vini', name: 'VINI', role: 'Síndico Supremo',
+          quote: '“Imóvel liberado.”', src: '/assets/fighters/vini_portrait.png',
+          c1: '#f97316', c2: '#2563eb', shirt: '#b37146',
+          head: { sx: 76, sy: 20, sw: 88, sh: 88 },
+        },
+        {
+          id: 'miguel', name: 'MIGUEL', role: 'Dev Cafeinado',
+          quote: '“Tem indicador novo na área, tá sabendo?”', src: '/assets/fighters/miguel_portrait_p1.png',
+          c1: '#38bdf8', c2: '#facc15', shirt: '#6ea8dc',
+          head: { sx: 68, sy: 16, sw: 90, sh: 90 },
+        },
+      ];
+
+      const ARENAS = [
+        { id: 'ice', name: 'Mesa Congelada', src: '/assets/bomber/arena_ice.jpg', wallTop: '#334155', wallSide: '#0f172a', crate: '#0ea5e9', crateLine: '#bae6fd' },
+        { id: 'parking', name: 'Estacionamento', src: '/assets/bomber/arena_parking.jpg', wallTop: '#475569', wallSide: '#1e293b', crate: '#d97706', crateLine: '#fde68a' },
+        { id: 'torii', name: 'Portal Japonês', src: '/assets/bomber/arena_torii.jpg', wallTop: '#7f1d1d', wallSide: '#3f0e0e', crate: '#b45309', crateLine: '#fed7aa' },
+      ];
+
+      const POWERUP_META = {
+        bomb:   { code: '+B', label: '+1 BOMBA',     color: '#38bdf8', bg: '#0c4a6e' },
+        flame:  { code: '+F', label: '+1 CHAMA',     color: '#f59e0b', bg: '#78350f' },
+        speed:  { code: '+V', label: '+VELOC.',      color: '#10b981', bg: '#064e3b' },
+        kick:   { code: 'CH', label: 'CHUTE!',       color: '#f472b6', bg: '#831843' },
+        shield: { code: 'ES', label: 'ESCUDO!',      color: '#60a5fa', bg: '#1e3a8a' },
+        pierce: { code: 'PR', label: 'PERFURANTE!',  color: '#fb923c', bg: '#7c2d12' },
+        remote: { code: 'RM', label: 'REMOTO (E)!',  color: '#c084fc', bg: '#581c87' },
+        invuln: { code: 'IN', label: 'INVULN. 5S!',  color: '#facc15', bg: '#713f12' },
+      };
+
+      const STAGES = [
+        {
+          id: 1, name: 'Mesa Congelada', arena: 'ice', bots: 2, difficulty: 'easy',
+          crateProb: 0.58, suddenAt: 28,
+          items: ['bomb', 'flame', 'speed'],
+          newItems: ['+B Bomba', '+F Chama', '+V Veloc.'],
+          botStats: { maxBombs: 1, range: 2, speed: 3.65, kick: false },
+        },
+        {
+          id: 2, name: 'Sala de Projetos', arena: 'ice', bots: 3, difficulty: 'normal',
+          crateProb: 0.68, suddenAt: 30,
+          items: ['bomb', 'flame', 'speed', 'kick', 'shield'],
+          newItems: ['CH Chute', 'ES Escudo'],
+          botStats: { maxBombs: 1, range: 2, speed: 3.9, kick: false },
+        },
+        {
+          id: 3, name: 'Estacionamento', arena: 'parking', bots: 3, difficulty: 'normal',
+          crateProb: 0.72, suddenAt: 32,
+          items: ['bomb', 'flame', 'speed', 'kick', 'shield', 'pierce'],
+          newItems: ['PR Chama Perfurante'],
+          botStats: { maxBombs: 1, range: 2, speed: 4.15, kick: false },
+        },
+        {
+          id: 4, name: 'Portal Japonês', arena: 'torii', bots: 3, difficulty: 'hard',
+          crateProb: 0.76, suddenAt: 36,
+          items: ['bomb', 'flame', 'speed', 'kick', 'shield', 'pierce', 'remote'],
+          newItems: ['RM Bomba Remota (E/Q)'],
+          botStats: { maxBombs: 2, range: 2, speed: 4.2, kick: false },
+        },
+        {
+          id: 5, name: 'Quinto Andar', arena: 'parking', bots: 3, difficulty: 'hard',
+          crateProb: 0.78, suddenAt: 40,
+          items: ['bomb', 'flame', 'speed', 'kick', 'shield', 'pierce', 'remote', 'invuln'],
+          newItems: ['IN Turbo Invulnerável (5s)'],
+          botStats: { maxBombs: 2, range: 3, speed: 4.25, kick: true },
+        },
+        {
+          id: 6, name: 'Final: Ar-Condicionado', arena: 'torii', bots: 3, difficulty: 'hard',
+          crateProb: 0.80, suddenAt: 45,
+          items: ['bomb', 'flame', 'speed', 'kick', 'shield', 'pierce', 'remote', 'invuln'],
+          newItems: ['Todos os itens · Chefes elite'],
+          botStats: { maxBombs: 2, range: 3, speed: 4.4, kick: true },
+        },
+      ];
+
+      // Preload images
+      const fighterImgs = {};
+      FIGHTERS.forEach((f) => {
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.src = f.src;
+        fighterImgs[f.id] = img;
+      });
+      const arenaImgs = {};
+      ARENAS.forEach((a) => {
+        const img = new Image();
+        img.src = a.src;
+        arenaImgs[a.id] = img;
+      });
+
+      const getFighter = (id) => FIGHTERS.find((f) => f.id === id) || FIGHTERS[0];
+      const getArena = (id) => ARENAS.find((a) => a.id === id) || ARENAS[0];
+
+      // ---------- Audio (Web Audio API) ----------
+      let soundEnabled = true;
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+      function playSfx(name) {
+        if (!soundEnabled) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (name === 'drop') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (name === 'explode') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(34, now + 0.28);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.31);
+        } else if (name === 'pickup') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.13);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.start(now); osc.stop(now + 0.17);
+        } else if (name === 'kick') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (name === 'ko') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(300, now);
+          osc.frequency.exponentialRampToValueAtTime(60, now + 0.42);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.46);
+        } else if (name === 'sudden') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.setValueAtTime(250, now + 0.12);
+          osc.frequency.setValueAtTime(190, now + 0.24);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now); osc.stop(now + 0.4);
+        }
+      }
+
+      // ---------- Persistent Progress ----------
+      const STORAGE_STAGE_KEY = 'office_bomber_highest_stage_v2';
+      let highestStage = Math.max(1, Math.min(STAGES.length, Number(localStorage.getItem(STORAGE_STAGE_KEY)) || 1));
+      function saveHighestStage(n) {
+        if (n > highestStage) {
+          highestStage = Math.min(STAGES.length, n);
+          try { localStorage.setItem(STORAGE_STAGE_KEY, String(highestStage)); } catch {}
+        }
+      }
+
+      // ---------- UI Elements ----------
+      const menuScreen = document.getElementById('menuScreen');
+      const gameScreen = document.getElementById('gameScreen');
+      const btnBackMenu = document.getElementById('btnBackMenu');
+      const btnHomeBrand = document.getElementById('btnHomeBrand');
+      const btnSound = document.getElementById('btnSound');
+      const rosterGrid = document.getElementById('rosterGrid');
+      const previewMeta = document.getElementById('previewMeta');
+      const previewQuote = document.getElementById('previewQuote');
+      const p2PickToggle = document.getElementById('p2PickToggle');
+      const setupCampaign = document.getElementById('setupCampaign');
+      const setupLocal = document.getElementById('setupLocal');
+      const setupOnline = document.getElementById('setupOnline');
+      const stageGrid = document.getElementById('stageGrid');
+      const campaignProgress = document.getElementById('campaignProgress');
+      const btnStartCampaign = document.getElementById('btnStartCampaign');
+      const localSetupTitle = document.getElementById('localSetupTitle');
+      const localArenaGrid = document.getElementById('localArenaGrid');
+      const localDifficulty = document.getElementById('localDifficulty');
+      const btnStartLocal = document.getElementById('btnStartLocal');
+
+      const wsStatus = document.getElementById('wsStatus');
+      const onlineNotice = document.getElementById('onlineNotice');
+      const onlineJoinBox = document.getElementById('onlineJoinBox');
+      const onlineLobbyBox = document.getElementById('onlineLobbyBox');
+      const onlineName = document.getElementById('onlineName');
+      const onlineRoomInput = document.getElementById('onlineRoomInput');
+      const btnCreateRoom = document.getElementById('btnCreateRoom');
+      const btnJoinRoom = document.getElementById('btnJoinRoom');
+      const lobbyCode = document.getElementById('lobbyCode');
+      const btnCopyInvite = document.getElementById('btnCopyInvite');
+      const lobbyMembers = document.getElementById('lobbyMembers');
+      const hostControls = document.getElementById('hostControls');
+      const guestWaitMsg = document.getElementById('guestWaitMsg');
+      const onlineArena = document.getElementById('onlineArena');
+      const onlineDifficulty = document.getElementById('onlineDifficulty');
+      const onlineFillBots = document.getElementById('onlineFillBots');
+      const btnStartOnline = document.getElementById('btnStartOnline');
+      const btnLeaveRoom = document.getElementById('btnLeaveRoom');
+
+      const hudLeft = document.getElementById('hudLeft');
+      const hudRight = document.getElementById('hudRight');
+      const hudStage = document.getElementById('hudStage');
+      const hudTimer = document.getElementById('hudTimer');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const gameOverlay = document.getElementById('gameOverlay');
+      const overlayTag = document.getElementById('overlayTag');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayPortrait = document.getElementById('overlayPortrait');
+      const overlayDesc = document.getElementById('overlayDesc');
+      const overlayUnlock = document.getElementById('overlayUnlock');
+      const overlayActions = document.getElementById('overlayActions');
+      const btnTouchDetonate = document.getElementById('btnTouchDetonate');
+      const btnTouchBomb = document.getElementById('btnTouchBomb');
+      const footerHint = document.getElementById('footerHint');
+
+      // ---------- Menu State ----------
+      let mode = 'campaign'; // 'campaign' | 'vs2p' | 'duel' | 'online'
+      let selectedP1 = 'miguel';
+      let selectedP2 = 'edgar';
+      let pickingSlot = 'p1';
+      let selectedStageId = 1;
+      let localArenaId = 'ice';
+
+      // ---------- Render Menu ----------
+      function renderRoster() {
+        rosterGrid.innerHTML = '';
+        FIGHTERS.forEach((f) => {
+          const isP1 = f.id === selectedP1;
+          const isP2 = mode === 'vs2p' && f.id === selectedP2;
+          const card = document.createElement('button');
+          card.className = 'fighter-card' + (isP1 && isP2 ? ' selected-both' : isP1 ? ' selected-p1' : isP2 ? ' selected-p2' : '');
+          card.type = 'button';
+          card.innerHTML = `
+            ${isP1 ? '<span class="corner-tag">P1</span>' : ''}
+            ${isP2 ? '<span class="corner-tag p2">P2</span>' : ''}
+            <img src="${f.src}" alt="${f.name}" referrerpolicy="no-referrer" />
+            <div class="fighter-name">${f.name}</div>
+            <div class="fighter-role">${f.role}</div>
+          `;
+          card.addEventListener('click', () => {
+            if (mode === 'vs2p' && pickingSlot === 'p2') {
+              selectedP2 = f.id;
+            } else {
+              selectedP1 = f.id;
+              if (online.roomCode) {
+                wsSend({ type: 'room:update', fighterId: selectedP1, name: onlineName.value.trim() || undefined });
+              }
+            }
+            renderRoster();
+            updatePreview();
+          });
+          rosterGrid.appendChild(card);
+        });
+      }
+
+      function updatePreview() {
+        const activeId = (mode === 'vs2p' && pickingSlot === 'p2') ? selectedP2 : selectedP1;
+        const f = getFighter(activeId);
+        previewMeta.textContent = `${mode === 'vs2p' && pickingSlot === 'p2' ? 'P2' : 'P1'} · ${f.name} — ${f.role}`;
+        previewQuote.textContent = f.quote;
+      }
+
+      function renderControlsAndItems() {
+        const heading = document.getElementById('controlsHeading');
+        const cGrid = document.getElementById('menuControlsGrid');
+        const iHeading = document.getElementById('itemsHeading');
+        const iGrid = document.getElementById('menuItemsGrid');
+        if (!cGrid || !iGrid) return;
+
+        if (mode === 'vs2p') {
+          heading.textContent = 'Controles · Versus 2 Jogadores';
+          cGrid.className = 'controls-grid single-col';
+          cGrid.innerHTML = `
+            <div class="ctrl-row"><span>Jogador 1 (P1)</span><div class="ctrl-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Espaço</kbd> bomba · <kbd>E</kbd>/<kbd>Q</kbd> remoto</div></div>
+            <div class="ctrl-row"><span>Jogador 2 (P2)</span><div class="ctrl-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd> bomba · <kbd>Shift Dir.</kbd> remoto</div></div>
+            <div class="ctrl-row"><span>Chutar bomba (CH)</span><div class="ctrl-keys">Automático ao andar contra a bomba</div></div>
+          `;
+        } else {
+          heading.textContent = mode === 'online' ? 'Controles · Multiplayer Online' : 'Controles · Office Bomber';
+          cGrid.className = 'controls-grid';
+          cGrid.innerHTML = `
+            <div class="ctrl-row"><span>Mover</span><div class="ctrl-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></div></div>
+            <div class="ctrl-row"><span>Soltar bomba</span><div class="ctrl-keys"><kbd>Espaço</kbd> ou <kbd>Enter</kbd></div></div>
+            <div class="ctrl-row"><span>Detonar remoto (RM)</span><div class="ctrl-keys"><kbd>E</kbd> <kbd>Q</kbd> ou <kbd>Shift Dir.</kbd></div></div>
+            <div class="ctrl-row"><span>Chutar bomba (CH)</span><div class="ctrl-keys">Andar contra a bomba</div></div>
+          `;
+        }
+
+        const stageObj = STAGES[selectedStageId - 1] || STAGES[0];
+        const activeItems = mode === 'campaign' ? stageObj.items : Object.keys(POWERUP_META);
+        iHeading.textContent = mode === 'campaign'
+          ? `Itens da Arena · Fase ${stageObj.id} (${activeItems.length}/8 ativos)`
+          : 'Itens da Arena · Todos ativos (8/8)';
+
+        const itemInfo = {
+          bomb:   { name: 'Bomba',      sub: '+1 bomba' },
+          flame:  { name: 'Chama',      sub: '+1 alcance' },
+          speed:  { name: 'Velocidade', sub: 'mais rápido' },
+          kick:   { name: 'Chutar',     sub: 'empurra bomba' },
+          shield: { name: 'Escudo',     sub: 'absorve 1 hit' },
+          pierce: { name: 'Perfurante', sub: 'atravessa caixa' },
+          remote: { name: 'Remoto',     sub: 'E / Q detona' },
+          invuln: { name: 'Invuln.',    sub: '5s + turbo' },
+        };
+        const unlockStage = {
+          bomb: 1, flame: 1, speed: 1,
+          kick: 2, shield: 2, pierce: 3, remote: 4, invuln: 5,
+        };
+
+        iGrid.innerHTML = Object.keys(POWERUP_META).map((k) => {
+          const meta = POWERUP_META[k];
+          const info = itemInfo[k];
+          const isActive = activeItems.includes(k);
+          const subText = (mode === 'campaign' && !isActive) ? `Fase ${unlockStage[k]}+` : info.sub;
+          return `
+            <div class="item-chip ${isActive ? '' : 'locked'}">
+              <div class="item-badge" style="background:${meta.bg};border-color:${meta.color};color:#fff;">${meta.code}</div>
+              <div class="item-text">${info.name}<small>${subText}</small></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStages() {
+        campaignProgress.textContent = `Liberado: ${highestStage}/${STAGES.length}`;
+        stageGrid.innerHTML = '';
+        STAGES.forEach((st) => {
+          const locked = st.id > highestStage;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'stage-card' + (locked ? ' locked' : '') + (selectedStageId === st.id ? ' selected' : '');
+          const diffLabel = st.difficulty === 'easy' ? 'Fácil' : st.difficulty === 'normal' ? 'Normal' : 'Difícil';
+          card.innerHTML = `
+            <div class="stage-num"><span>Fase ${st.id}</span><span>${locked ? 'Bloq.' : `${st.bots} bots · ${diffLabel}`}</span></div>
+            <div class="stage-name">${st.name}</div>
+            <div class="stage-detail">Arena: ${getArena(st.arena).name}</div>
+            <div class="stage-unlocks">${st.newItems.join(' · ')}</div>
+          `;
+          if (!locked) {
+            card.addEventListener('click', () => {
+              selectedStageId = st.id;
+              renderStages();
+              renderControlsAndItems();
+            });
+          }
+          stageGrid.appendChild(card);
+        });
+        btnStartCampaign.textContent = `Iniciar Fase ${selectedStageId}`;
+      }
+
+      function renderLocalArenas() {
+        localArenaGrid.innerHTML = '';
+        ARENAS.forEach((a) => {
+          const card = document.createElement('div');
+          card.className = 'arena-card' + (localArenaId === a.id ? ' selected' : '');
+          card.innerHTML = `<img src="${a.src}" alt="${a.name}" /><span>${a.name}</span>`;
+          card.addEventListener('click', () => {
+            localArenaId = a.id;
+            renderLocalArenas();
+          });
+          localArenaGrid.appendChild(card);
+        });
+      }
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        document.querySelectorAll('.mode-tab').forEach((t) => {
+          t.classList.toggle('active', t.dataset.mode === mode);
+        });
+        setupCampaign.classList.toggle('hidden', mode !== 'campaign');
+        setupLocal.classList.toggle('hidden', mode !== 'vs2p' && mode !== 'duel');
+        setupOnline.classList.toggle('hidden', mode !== 'online');
+        p2PickToggle.classList.toggle('hidden', mode !== 'vs2p');
+        if (mode !== 'vs2p') pickingSlot = 'p1';
+        if (mode === 'vs2p') localSetupTitle.textContent = 'Versus 2 Jogadores + 2 Bots';
+        if (mode === 'duel') localSetupTitle.textContent = 'Duelo 1v1 contra Bot';
+        if (mode === 'online') connectWs();
+        renderRoster();
+        updatePreview();
+        renderStages();
+        renderLocalArenas();
+        renderControlsAndItems();
+      }
+
+      document.querySelectorAll('.mode-tab').forEach((t) => {
+        t.addEventListener('click', () => setMode(t.dataset.mode));
+      });
+      document.querySelectorAll('.pick-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          pickingSlot = b.dataset.slot;
+          document.querySelectorAll('.pick-btn').forEach((x) => x.classList.toggle('active', x.dataset.slot === pickingSlot));
+          updatePreview();
+        });
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = `Som: ${soundEnabled ? 'ON' : 'OFF'}`;
+      });
+
+      // ---------- Game State (Shared Renderer) ----------
+      let inGame = false;
+      let isOnlineGame = false;
+      let gameModeActive = 'campaign';
+      let currentStage = STAGES[0];
+      let activeArenaId = 'ice';
+      let grid = [];
+      let players = [];
+      let bombs = [];
+      let flames = [];
+      let powerups = [];
+      let particles = [];
+      let floatTexts = [];
+      let suddenQueue = [];
+      let suddenTimer = 0.6;
+      let suddenWarn = null;
+      let suddenStarted = false;
+      let roundTimer = ROUND_TIME;
+      let introTimer = 0;
+      let roundNumber = 1;
+      let roundPhase = 'playing'; // 'playing' | 'round_end' | 'match_end'
+      let roundCheckDelay = 0;
+      let shakeTimer = 0;
+      let shakeMag = 0;
+      let rafId = null;
+      let lastFrameMs = 0;
+      let localDifficultyActive = 'normal';
+      let localStageWins = {};
+
+      // ---------- Input State ----------
+      const keys = {};
+      const touchDirs = { up: false, down: false, left: false, right: false };
+      let lastOnlineDx = 0;
+      let lastOnlineDy = 0;
+
+      function clearKeys() {
+        Object.keys(keys).forEach((k) => delete keys[k]);
+        touchDirs.up = touchDirs.down = touchDirs.left = touchDirs.right = false;
+        sendOnlineInputIfNeeded(0, 0);
+      }
+
+      window.addEventListener('blur', clearKeys);
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const code = e.code;
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
+          e.preventDefault();
+        }
+        if (keys[code]) return;
+        keys[code] = true;
+
+        if (!inGame || roundPhase !== 'playing' || introTimer > 0) return;
+
+        if (isOnlineGame) {
+          if (code === 'Space' || code === 'Enter') wsSend({ type: 'bomb' });
+          if (code === 'KeyE' || code === 'KeyQ' || code === 'ShiftRight') wsSend({ type: 'detonate' });
+          return;
+        }
+
+        // Local game actions
+        const p1 = players.find((p) => p.id === 1 && p.alive && p.isHuman);
+        const p2 = players.find((p) => p.id === 2 && p.alive && p.isHuman);
+        if (p1 && (code === 'Space' || (gameModeActive !== 'vs2p' && code === 'Enter'))) {
+          tryDropBomb(p1);
+        }
+        if (p1 && (code === 'KeyE' || code === 'KeyQ' || (gameModeActive !== 'vs2p' && code === 'ShiftRight'))) {
+          detonateRemoteBombs(p1);
+        }
+        if (p2 && code === 'Enter') {
+          tryDropBomb(p2);
+        }
+        if (p2 && code === 'ShiftRight') {
+          detonateRemoteBombs(p2);
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        delete keys[e.code];
+      });
+
+      // Touch buttons
+      document.querySelectorAll('.touch-btn[data-dir]').forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const start = (ev) => { ev.preventDefault(); touchDirs[dir] = true; };
+        const end = (ev) => { ev.preventDefault(); touchDirs[dir] = false; };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', end);
+        btn.addEventListener('pointerleave', end);
+        btn.addEventListener('pointercancel', end);
+      });
+
+      btnTouchBomb.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        if (!inGame || roundPhase !== 'playing' || introTimer > 0) return;
+        if (isOnlineGame) wsSend({ type: 'bomb' });
+        else {
+          const p1 = players.find((p) => p.id === 1 && p.alive && p.isHuman);
+          if (p1) tryDropBomb(p1);
+        }
+      });
+
+      btnTouchDetonate.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        if (!inGame || roundPhase !== 'playing' || introTimer > 0) return;
+        if (isOnlineGame) wsSend({ type: 'detonate' });
+        else {
+          const p1 = players.find((p) => p.id === 1 && p.alive && p.isHuman);
+          if (p1) detonateRemoteBombs(p1);
+        }
+      });
+
+      function getInputForP1() {
+        let dx = 0, dy = 0;
+        if (keys['KeyW'] || touchDirs.up) dy -= 1;
+        if (keys['KeyS'] || touchDirs.down) dy += 1;
+        if (keys['KeyA'] || touchDirs.left) dx -= 1;
+        if (keys['KeyD'] || touchDirs.right) dx += 1;
+        if (gameModeActive !== 'vs2p' || isOnlineGame) {
+          if (keys['ArrowUp']) dy -= 1;
+          if (keys['ArrowDown']) dy += 1;
+          if (keys['ArrowLeft']) dx -= 1;
+          if (keys['ArrowRight']) dx += 1;
+        }
+        return { dx: Math.max(-1, Math.min(1, dx)), dy: Math.max(-1, Math.min(1, dy)) };
+      }
+      function getInputForP2() {
+        let dx = 0, dy = 0;
+        if (keys['ArrowUp']) dy -= 1;
+        if (keys['ArrowDown']) dy += 1;
+        if (keys['ArrowLeft']) dx -= 1;
+        if (keys['ArrowRight']) dx += 1;
+        return { dx, dy };
+      }
+
+      // ---------- Visual FX Helpers ----------
+      function addFloat(x, y, text, color) {
+        floatTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+      }
+      function addBurst(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.4 + Math.random() * 4.2;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            color,
+            size: 2.5 + Math.random() * 3.5,
+            life: 0.35 + Math.random() * 0.28,
+            maxLife: 0.63,
+          });
+        }
+      }
+      function addShake(mag, dur = 0.2) {
+        shakeMag = Math.max(shakeMag, mag);
+        shakeTimer = Math.max(shakeTimer, dur);
+      }
+
+      // ---------- Map & Local Simulation ----------
+      function isSpawnClear(c, r) {
+        const corners = [
+          [1, 1], [1, 2], [2, 1],
+          [COLS - 2, 1], [COLS - 3, 1], [COLS - 2, 2],
+          [1, ROWS - 2], [1, ROWS - 3], [2, ROWS - 2],
+          [COLS - 2, ROWS - 2], [COLS - 3, ROWS - 2], [COLS - 2, ROWS - 3],
+        ];
+        return corners.some(([cc, cr]) => cc === c && cr === r);
+      }
+
+      function buildSuddenSpiral() {
+        const list = [];
+        let minC = 1, maxC = COLS - 2, minR = 1, maxR = ROWS - 2;
+        while (minC <= maxC - 2 && minR <= maxR - 2) {
+          for (let c = minC; c <= maxC; c++) list.push({ c, r: minR });
+          for (let r = minR + 1; r <= maxR; r++) list.push({ c: maxC, r });
+          for (let c = maxC - 1; c >= minC; c--) list.push({ c, r: maxR });
+          for (let r = maxR - 1; r >= minR + 1; r--) list.push({ c: minC, r });
+          minC++; maxC--; minR++; maxR--;
+        }
+        return list;
+      }
+
+      function startLocalMatch(nextMode, stageObj) {
+        isOnlineGame = false;
+        gameModeActive = nextMode;
+        currentStage = stageObj || STAGES[0];
+        localStageWins = {};
+        roundNumber = 1;
+        localDifficultyActive = nextMode === 'campaign' ? currentStage.difficulty : localDifficulty.value;
+        activeArenaId = nextMode === 'campaign' ? currentStage.arena : localArenaId;
+        startLocalRound(true);
+        showGameScreen();
+      }
+
+      function startLocalRound(resetWins) {
+        if (resetWins) localStageWins = {};
+        const crateProb = gameModeActive === 'campaign' ? currentStage.crateProb : 0.68;
+
+        grid = [];
+        for (let r = 0; r < ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < COLS; c++) {
+            if (r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1) row.push(TILE_WALL);
+            else if (r % 2 === 0 && c % 2 === 0) row.push(TILE_WALL);
+            else if (isSpawnClear(c, r)) row.push(TILE_EMPTY);
+            else row.push(Math.random() < crateProb ? TILE_CRATE : TILE_EMPTY);
+          }
+          grid.push(row);
+        }
+
+        const spawns = [
+          { c: 1, r: 1 },
+          { c: COLS - 2, r: ROWS - 2 },
+          { c: COLS - 2, r: 1 },
+          { c: 1, r: ROWS - 2 },
+        ];
+
+        const used = new Set([selectedP1]);
+        if (gameModeActive === 'vs2p') used.add(selectedP2);
+
+        const pickBotFighter = () => {
+          const avail = FIGHTERS.filter((f) => !used.has(f.id));
+          const chosen = avail.length ? avail[Math.floor(Math.random() * avail.length)] : FIGHTERS[0];
+          used.add(chosen.id);
+          return chosen.id;
+        };
+
+        const botBase = gameModeActive === 'campaign'
+          ? currentStage.botStats
+          : { maxBombs: 1, range: 2, speed: localDifficultyActive === 'hard' ? 4.2 : localDifficultyActive === 'normal' ? 3.95 : 3.65, kick: localDifficultyActive === 'hard' };
+
+        const makePlayer = (id, fighterId, isHuman, label, sp, stats) => ({
+          id,
+          clientId: null,
+          fighterId,
+          isHuman,
+          label,
+          x: sp.c + 0.5,
+          y: sp.r + 0.5,
+          renderX: sp.c + 0.5,
+          renderY: sp.r + 0.5,
+          alive: true,
+          dyingTimer: 0,
+          maxBombs: stats.maxBombs,
+          activeBombs: 0,
+          range: stats.range,
+          speed: stats.speed,
+          kick: stats.kick,
+          shield: false,
+          pierce: false,
+          remote: false,
+          invulnTimer: 0,
+          invuln: false,
+          facing: sp.c > COLS / 2 ? 'left' : 'right',
+          moving: false,
+          aiPath: [],
+          aiThinkTimer: 0.08 + Math.random() * 0.08,
+          aiCooldown: 0.45,
+          aiLastX: sp.c + 0.5,
+          aiLastY: sp.r + 0.5,
+          aiStuckTimer: 0,
+          aiEscapeMode: false,
+          wins: localStageWins[id] || 0,
+        });
+
+        players = [];
+        players.push(makePlayer(1, selectedP1, true, 'P1', spawns[0], { maxBombs: 1, range: 2, speed: 4.18, kick: false }));
+
+        if (gameModeActive === 'vs2p') {
+          players.push(makePlayer(2, selectedP2, true, 'P2', spawns[1], { maxBombs: 1, range: 2, speed: 4.18, kick: false }));
+          players.push(makePlayer(3, pickBotFighter(), false, 'BOT', spawns[2], botBase));
+          players.push(makePlayer(4, pickBotFighter(), false, 'BOT', spawns[3], botBase));
+        } else if (gameModeActive === 'duel') {
+          players.push(makePlayer(2, pickBotFighter(), false, 'BOT', spawns[1], botBase));
+        } else {
+          // Campaign
+          const count = currentStage.bots;
+          for (let i = 0; i < count; i++) {
+            players.push(makePlayer(2 + i, pickBotFighter(), false, `BOT`, spawns[1 + i], botBase));
+          }
+        }
+
+        bombs = [];
+        flames = [];
+        powerups = [];
+        particles = [];
+        floatTexts = [];
+        suddenQueue = buildSuddenSpiral();
+        suddenTimer = 0.6;
+        suddenWarn = null;
+        suddenStarted = false;
+        roundTimer = ROUND_TIME;
+        introTimer = 1.25;
+        roundPhase = 'playing';
+        roundCheckDelay = 0;
+        gameOverlay.classList.add('hidden');
+        updateHud();
+        footerHint.textContent = gameModeActive === 'vs2p'
+          ? 'P1: WASD mover · Espaço bomba · E/Q remoto | P2: Setas mover · Enter bomba · Shift Dir. remoto | Chutar: andar contra a bomba'
+          : 'Mover: WASD ou Setas · Bomba: Espaço ou Enter · Detonar remoto: E, Q ou Shift Dir. · Chutar: andar contra a bomba';
+      }
+
+      function getBombAt(c, r) {
+        return bombs.find((b) => Math.floor(b.x) === c && Math.floor(b.y) === r);
+      }
+
+      function tryDropBomb(player) {
+        if (player.activeBombs >= player.maxBombs) return false;
+        const c = Math.floor(player.x);
+        const r = Math.floor(player.y);
+        if (c <= 0 || c >= COLS - 1 || r <= 0 || r >= ROWS - 1) return false;
+        if (grid[r][c] !== TILE_EMPTY) return false;
+        if (getBombAt(c, r)) return false;
+
+        const pass = {};
+        for (const o of players) {
+          if (!o.alive) continue;
+          if (Math.abs(o.x - (c + 0.5)) < 0.72 && Math.abs(o.y - (r + 0.5)) < 0.72) pass[o.id] = true;
+        }
+
+        bombs.push({
+          id: `b_${Date.now()}_${Math.random()}`,
+          c, r,
+          x: c + 0.5, y: r + 0.5,
+          slideVx: 0, slideVy: 0,
+          ownerId: player.id,
+          range: player.range,
+          pierce: player.pierce,
+          remote: player.remote,
+          fuse: player.remote ? REMOTE_FUSE : BOMB_FUSE,
+          passThrough: pass,
+        });
+        player.activeBombs++;
+        playSfx('drop');
+        return true;
+      }
+
+      function detonateRemoteBombs(player) {
+        if (!player.remote) return;
+        let hit = false;
+        for (const b of bombs) {
+          if (b.ownerId === player.id && b.remote && b.fuse > 0.05) {
+            b.fuse = 0.03;
+            hit = true;
+          }
+        }
+        if (hit) playSfx('kick');
+      }
+
+      function addFlame(c, r) {
+        const ex = flames.find((f) => f.c === c && f.r === r);
+        if (ex) ex.timer = Math.max(ex.timer, FLAME_DURATION);
+        else flames.push({ c, r, timer: FLAME_DURATION });
+      }
+
+      function spawnLocalPowerUp(c, r) {
+        if (Math.random() > 0.5) return;
+        const pool = gameModeActive === 'campaign'
+          ? currentStage.items
+          : ['bomb', 'flame', 'speed', 'kick', 'shield', 'pierce', 'remote', 'invuln'];
+        const weights = {
+          bomb: 24, flame: 24, speed: 18, kick: 12,
+          shield: 11, pierce: 9, remote: 8, invuln: 5,
+        };
+        let total = 0;
+        for (const it of pool) total += weights[it] || 10;
+        let roll = Math.random() * total;
+        let chosen = pool[0];
+        for (const it of pool) {
+          roll -= weights[it] || 10;
+          if (roll <= 0) { chosen = it; break; }
+        }
+        powerups.push({ id: `u_${Math.random()}`, c, r, type: chosen, invuln: 0.55 });
+      }
+
+      function detonateBomb(bomb) {
+        const owner = players.find((p) => p.id === bomb.ownerId);
+        if (owner && owner.activeBombs > 0) owner.activeBombs--;
+        const bc = Math.floor(bomb.x);
+        const br = Math.floor(bomb.y);
+        addFlame(bc, br);
+        addBurst(bc + 0.5, br + 0.5, '#fb923c', 14);
+        addShake(5 + bomb.range, 0.2);
+        playSfx('explode');
+
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (const [dc, dr] of dirs) {
+          for (let step = 1; step <= bomb.range; step++) {
+            const nc = bc + dc * step;
+            const nr = br + dr * step;
+            if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
+            const cell = grid[nr][nc];
+            if (cell === TILE_WALL || cell === TILE_SUDDEN) break;
+
+            addFlame(nc, nr);
+
+            if (cell === TILE_CRATE) {
+              grid[nr][nc] = TILE_EMPTY;
+              addBurst(nc + 0.5, nr + 0.5, '#fde68a', 10);
+              spawnLocalPowerUp(nc, nr);
+              if (!bomb.pierce) break;
+              continue;
+            }
+
+            for (let i = powerups.length - 1; i >= 0; i--) {
+              if (powerups[i].c === nc && powerups[i].r === nr && powerups[i].invuln <= 0) {
+                powerups.splice(i, 1);
+              }
+            }
+            const other = getBombAt(nc, nr);
+            if (other && other !== bomb) other.fuse = Math.min(other.fuse, 0.045);
+          }
+        }
+      }
+
+      function hitPlayer(p, forcedCrush) {
+        if (!p.alive) return;
+        if (!forcedCrush && p.invulnTimer > 0) return;
+
+        if (!forcedCrush && p.shield) {
+          p.shield = false;
+          p.invulnTimer = 1.8;
+          addFloat(p.x, p.y - 0.55, 'ESCUDO!', '#60a5fa');
+          addBurst(p.x, p.y, '#60a5fa', 16);
+          playSfx('pickup');
+          return;
+        }
+
+        p.alive = false;
+        p.dyingTimer = 0.7;
+        addFloat(p.x, p.y - 0.4, forcedCrush ? 'ESMAGADO!' : 'K.O.!', '#fca5a5');
+        addBurst(p.x, p.y, '#ef4444', 22);
+        addShake(9, 0.3);
+        playSfx('ko');
+      }
+
+      function isTileBlocked(c, r, player) {
+        if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
+        if (grid[r][c] !== TILE_EMPTY) return true;
+        const b = getBombAt(c, r);
+        if (b && !b.passThrough[player.id]) return true;
+        return false;
+      }
+
+      function canMoveTo(x, y, player) {
+        const rad = 0.32;
+        const minC = Math.floor(x - rad);
+        const maxC = Math.floor(x + rad);
+        const minR = Math.floor(y - rad);
+        const maxR = Math.floor(y + rad);
+        for (let r = minR; r <= maxR; r++) {
+          for (let c = minC; c <= maxC; c++) {
+            if (isTileBlocked(c, r, player)) return false;
+          }
+        }
+        return true;
+      }
+
+      function tryKickBomb(player, dx, dy) {
+        if (!player.kick) return;
+        const dirX = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : -1) : 0;
+        const dirY = Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? 1 : -1) : 0;
+        if (dirX === 0 && dirY === 0) return;
+
+        const b = getBombAt(Math.floor(player.x) + dirX, Math.floor(player.y) + dirY);
+        if (b && b.slideVx === 0 && b.slideVy === 0 && !b.passThrough[player.id]) {
+          const nc = b.c + dirX;
+          const nr = b.r + dirY;
+          if (nc >= 0 && nc < COLS && nr >= 0 && nr < ROWS && grid[nr][nc] === TILE_EMPTY && !getBombAt(nc, nr)) {
+            b.slideVx = dirX * 9.5;
+            b.slideVy = dirY * 9.5;
+            playSfx('kick');
+            addFloat(b.x, b.y - 0.35, 'CHUTE!', '#f472b6');
+          }
+        }
+      }
+
+      function movePlayer(player, dx, dy, dt) {
+        const boost = player.invulnTimer > 0 ? 1.15 : 1;
+        const dist = player.speed * boost * dt;
+        if (dx === 0 && dy === 0) { player.moving = false; return; }
+        player.moving = true;
+        if (Math.abs(dx) >= Math.abs(dy)) player.facing = dx > 0 ? 'right' : 'left';
+        else player.facing = dy > 0 ? 'down' : 'up';
+
+        const len = Math.hypot(dx, dy);
+        const nx = (dx / len) * dist;
+        const ny = (dy / len) * dist;
+
+        if (nx !== 0) {
+          if (canMoveTo(player.x + nx, player.y, player)) {
+            player.x += nx;
+          } else {
+            tryKickBomb(player, nx, 0);
+            const cy = Math.floor(player.y) + 0.5;
+            const diffY = cy - player.y;
+            if (Math.abs(diffY) > 0.03 && Math.abs(diffY) < 0.48) {
+              const stepY = Math.sign(diffY) * Math.min(Math.abs(diffY), dist);
+              if (canMoveTo(player.x, player.y + stepY, player)) player.y += stepY;
+            }
+          }
+        }
+        if (ny !== 0) {
+          if (canMoveTo(player.x, player.y + ny, player)) {
+            player.y += ny;
+          } else {
+            tryKickBomb(player, 0, ny);
+            const cx = Math.floor(player.x) + 0.5;
+            const diffX = cx - player.x;
+            if (Math.abs(diffX) > 0.03 && Math.abs(diffX) < 0.48) {
+              const stepX = Math.sign(diffX) * Math.min(Math.abs(diffX), dist);
+              if (canMoveTo(player.x + stepX, player.y, player)) player.x += stepX;
+            }
+          }
+        }
+
+        for (const b of bombs) {
+          if (b.passThrough[player.id]) {
+            if (Math.abs(player.x - b.x) > 0.78 || Math.abs(player.y - b.y) > 0.78) {
+              delete b.passThrough[player.id];
+            }
+          }
+        }
+      }
+
+      // ---------- Autonomous Hunter-Killer BFS/Dijkstra Bot AI ----------
+      function buildDangerMap(extraBomb) {
+        const danger = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
+        for (const fl of flames) danger[fl.r][fl.c] = 0;
+        if (suddenWarn) {
+          danger[suddenWarn.r][suddenWarn.c] = Math.min(danger[suddenWarn.r][suddenWarn.c], Math.max(0.1, suddenTimer));
+        }
+
+        const all = extraBomb ? [...bombs, extraBomb] : bombs.slice();
+        const times = all.map((b) => Math.max(0, b.fuse));
+
+        const mark = (b, t) => {
+          const bc = Math.floor(b.x);
+          const br = Math.floor(b.y);
+          danger[br][bc] = Math.min(danger[br][bc], t);
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [dc, dr] of dirs) {
+            for (let s = 1; s <= b.range; s++) {
+              const nc = bc + dc * s;
+              const nr = br + dr * s;
+              if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
+              const cell = grid[nr][nc];
+              if (cell === TILE_WALL || cell === TILE_SUDDEN) break;
+              danger[nr][nc] = Math.min(danger[nr][nc], t);
+              if (cell === TILE_CRATE && !b.pierce) break;
+            }
+          }
+        };
+
+        for (let pass = 0; pass < 3; pass++) {
+          for (let i = 0; i < all.length; i++) mark(all[i], times[i]);
+          for (let i = 0; i < all.length; i++) {
+            const bc = Math.floor(all[i].x);
+            const br = Math.floor(all[i].y);
+            if (danger[br][bc] < times[i]) times[i] = danger[br][bc];
+          }
+        }
+        return danger;
+      }
+
+      function bfsPaths(startC, startR, botSpeed, danger, allowDangerPass, margin = 0.42, maxDepth = 16) {
+        const q = [{ c: startC, r: startR, d: 0, path: [] }];
+        const visited = new Set([`${startC},${startR}`]);
+        const out = [];
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+
+        while (q.length > 0) {
+          const cur = q.shift();
+          out.push(cur);
+          if (cur.d >= maxDepth) continue;
+          for (const [dc, dr] of dirs) {
+            const nc = cur.c + dc;
+            const nr = cur.r + dr;
+            const key = `${nc},${nr}`;
+            if (visited.has(key)) continue;
+            if (nc <= 0 || nc >= COLS - 1 || nr <= 0 || nr >= ROWS - 1) continue;
+            if (grid[nr][nc] !== TILE_EMPTY) continue;
+            if (getBombAt(nc, nr)) continue;
+
+            const arriveTime = (cur.d + 1) / Math.max(2, botSpeed);
+            if (margin > -1 && danger[nr][nc] <= arriveTime + margin) continue;
+            if (!allowDangerPass && danger[nr][nc] < Infinity && danger[cur.r][cur.c] === Infinity) continue;
+
+            visited.add(key);
+            q.push({ c: nc, r: nr, d: cur.d + 1, path: [...cur.path, { c: nc, r: nr }] });
+          }
+        }
+        return out;
+      }
+
+      // Weighted search through crates to always find a hunt route to players AND rival bots
+      function findHuntTarget(bot) {
+        const bc = Math.floor(bot.x);
+        const br = Math.floor(bot.y);
+        const opps = players.filter((o) => o.id !== bot.id && o.alive);
+        if (opps.length === 0) return null;
+
+        const oppSet = new Set(opps.map((o) => `${Math.floor(o.x)},${Math.floor(o.y)}`));
+        const dist = Array.from({ length: ROWS }, () => Array(COLS).fill(Infinity));
+        const prev = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+        const open = [{ c: bc, r: br, cost: 0 }];
+        dist[br][bc] = 0;
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        let hit = null;
+
+        while (open.length > 0) {
+          let bestIdx = 0;
+          for (let i = 1; i < open.length; i++) {
+            if (open[i].cost < open[bestIdx].cost) bestIdx = i;
+          }
+          const cur = open.splice(bestIdx, 1)[0];
+          if (cur.cost > dist[cur.r][cur.c]) continue;
+          if ((cur.c !== bc || cur.r !== br) && oppSet.has(`${cur.c},${cur.r}`)) {
+            hit = { c: cur.c, r: cur.r };
+            break;
+          }
+          for (const [dc, dr] of dirs) {
+            const nc = cur.c + dc;
+            const nr = cur.r + dr;
+            if (nc <= 0 || nc >= COLS - 1 || nr <= 0 || nr >= ROWS - 1) continue;
+            const cell = grid[nr][nc];
+            if (cell === TILE_WALL || cell === TILE_SUDDEN) continue;
+            if (getBombAt(nc, nr) && !(cur.c === bc && cur.r === br)) continue;
+            const stepCost = cell === TILE_CRATE ? 3.5 : 1;
+            const ncost = cur.cost + stepCost;
+            if (ncost < dist[nr][nc]) {
+              dist[nr][nc] = ncost;
+              prev[nr][nc] = { c: cur.c, r: cur.r };
+              open.push({ c: nc, r: nr, cost: ncost });
+            }
+          }
+        }
+
+        if (!hit) {
+          // Fallback: nearest living opponent by Manhattan distance
+          let closest = opps[0];
+          let minD = Infinity;
+          for (const o of opps) {
+            const d = Math.abs(Math.floor(o.x) - bc) + Math.abs(Math.floor(o.y) - br);
+            if (d < minD) { minD = d; closest = o; }
+          }
+          return { opp: closest, targetC: Math.floor(closest.x), targetR: Math.floor(closest.y), fullPath: [] };
+        }
+
+        const fullPath = [];
+        let node = hit;
+        while (node && !(node.c === bc && node.r === br)) {
+          fullPath.unshift(node);
+          node = prev[node.r][node.c];
+        }
+        const matchedOpp = opps.find((o) => Math.floor(o.x) === hit.c && Math.floor(o.y) === hit.r) || opps[0];
+        return { opp: matchedOpp, targetC: hit.c, targetR: hit.r, fullPath };
+      }
+
+      function hasBlastLineToOpponent(bc, br, bot) {
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (const o of players) {
+          if (o.id === bot.id || !o.alive) continue;
+          const oc = Math.floor(o.x);
+          const or = Math.floor(o.y);
+          if (oc === bc && or === br) return true;
+        }
+        for (const [dc, dr] of dirs) {
+          for (let s = 1; s <= bot.range; s++) {
+            const nc = bc + dc * s;
+            const nr = br + dr * s;
+            if (nc <= 0 || nc >= COLS - 1 || nr <= 0 || nr >= ROWS - 1) break;
+            const cell = grid[nr][nc];
+            if (cell === TILE_WALL || cell === TILE_SUDDEN) break;
+            for (const o of players) {
+              if (o.id === bot.id || !o.alive) continue;
+              if (Math.floor(o.x) === nc && Math.floor(o.y) === nr) return true;
+            }
+            if (cell === TILE_CRATE && !bot.pierce) break;
+          }
+        }
+        return false;
+      }
+
+      function checkBotRemoteDetonate(bot) {
+        if (!bot.remote) return;
+        const bc = Math.floor(bot.x);
+        const br = Math.floor(bot.y);
+        for (const b of bombs) {
+          if (b.ownerId !== bot.id || !b.remote || b.fuse <= 0.1) continue;
+          const bCol = Math.floor(b.x);
+          const bRow = Math.floor(b.y);
+          // Make sure bot itself is not in its own blast cross
+          const botHit =
+            (bc === bCol && Math.abs(br - bRow) <= b.range) ||
+            (br === bRow && Math.abs(bc - bCol) <= b.range);
+          if (botHit) continue;
+          const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+          for (const [dc, dr] of dirs) {
+            for (let s = 0; s <= b.range; s++) {
+              const nc = bCol + dc * s;
+              const nr = bRow + dr * s;
+              if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) break;
+              const cell = grid[nr][nc];
+              if (cell === TILE_WALL || cell === TILE_SUDDEN) break;
+              const hitOpp = players.some((o) => o.id !== bot.id && o.alive && Math.floor(o.x) === nc && Math.floor(o.y) === nr);
+              if (hitOpp) {
+                detonateRemoteBombs(bot);
+                return;
+              }
+              if (cell === TILE_CRATE && !b.pierce) break;
+            }
+          }
+        }
+      }
+
+      function findSafeEscapeAfterBomb(bc, br, bot, targetC, targetR) {
+        const fakeBomb = {
+          c: bc, r: br, x: bc + 0.5, y: br + 0.5,
+          range: bot.range, pierce: bot.pierce, fuse: BOMB_FUSE,
+        };
+        const danger = buildDangerMap(fakeBomb);
+        const reach = bfsPaths(bc, br, bot.speed, danger, true, 0.45, 10);
+        let bestNode = null;
+        let bestScore = Infinity;
+        for (const node of reach) {
+          const arriveTime = node.d / Math.max(2, bot.speed);
+          if (node.d > 0 && danger[node.r][node.c] === Infinity && arriveTime < BOMB_FUSE - 0.55) {
+            const distToTarget = Math.abs(targetC - node.c) + Math.abs(targetR - node.r);
+            const score = node.d * 0.65 + distToTarget * 0.25;
+            if (score < bestScore) {
+              bestScore = score;
+              bestNode = node;
+            }
+          }
+        }
+        return bestNode ? bestNode.path : null;
+      }
+
+      function pickEscapePath(bc, br, bot, danger, targetC, targetR) {
+        // Tier 1: strict safe margin
+        const r1 = bfsPaths(bc, br, bot.speed, danger, true, 0.42, 12);
+        const safe1 = r1.filter((n) => n.d > 0 && danger[n.r][n.c] === Infinity);
+        if (safe1.length > 0) {
+          safe1.sort((a, b) => (a.d * 0.7 + (Math.abs(targetC - a.c) + Math.abs(targetR - a.r)) * 0.2) - (b.d * 0.7 + (Math.abs(targetC - b.c) + Math.abs(targetR - b.r)) * 0.2));
+          return safe1[0].path;
+        }
+        // Tier 2: tight margin
+        const r2 = bfsPaths(bc, br, bot.speed, danger, true, 0.12, 12);
+        const safe2 = r2.filter((n) => n.d > 0 && danger[n.r][n.c] === Infinity);
+        if (safe2.length > 0) {
+          safe2.sort((a, b) => a.d - b.d);
+          return safe2[0].path;
+        }
+        // Tier 3: desperate — move to reachable tile with highest danger time (longest fuse / furthest from flames)
+        const r3 = bfsPaths(bc, br, bot.speed, danger, true, -2, 6);
+        let best = null;
+        for (const n of r3) {
+          if (n.d === 0) continue;
+          if (!best || danger[n.r][n.c] > danger[best.r][best.c] || (danger[n.r][n.c] === danger[best.r][best.c] && n.d < best.d)) {
+            best = n;
+          }
+        }
+        return best ? best.path : [];
+      }
+
+      function updateBot(bot, dt) {
+        bot.aiThinkTimer -= dt;
+        bot.aiCooldown = Math.max(0, bot.aiCooldown - dt);
+
+        // Anti-stuck watchdog
+        const moved = Math.hypot(bot.x - (bot.aiLastX || bot.x), bot.y - (bot.aiLastY || bot.y));
+        bot.aiLastX = bot.x;
+        bot.aiLastY = bot.y;
+        if (moved < 0.015) bot.aiStuckTimer = (bot.aiStuckTimer || 0) + dt;
+        else bot.aiStuckTimer = 0;
+
+        if (bot.aiStuckTimer > 0.35) {
+          bot.aiPath = [];
+          bot.aiThinkTimer = 0;
+          bot.aiStuckTimer = 0;
+        }
+
+        const bc = Math.floor(bot.x);
+        const br = Math.floor(bot.y);
+        const danger = buildDangerMap(null);
+        const inDanger = danger[br][bc] < Infinity;
+
+        checkBotRemoteDetonate(bot);
+
+        const needThink = inDanger || bot.aiThinkTimer <= 0 || bot.aiPath.length === 0;
+        if (needThink) {
+          bot.aiThinkTimer = localDifficultyActive === 'hard' ? 0.08 : localDifficultyActive === 'normal' ? 0.14 : 0.22;
+          const hunt = findHuntTarget(bot);
+          const targetC = hunt ? hunt.targetC : Math.floor(COLS / 2);
+          const targetR = hunt ? hunt.targetR : Math.floor(ROWS / 2);
+
+          if (inDanger) {
+            bot.aiEscapeMode = true;
+            bot.aiPath = pickEscapePath(bc, br, bot, danger, targetC, targetR);
+          } else {
+            bot.aiEscapeMode = false;
+            const reach = bfsPaths(bc, br, bot.speed, danger, false, 0.42, 16);
+            let chosen = null;
+
+            // 1. Grab nearby safe power-up (within 6 tiles)
+            let bestPu = null;
+            for (const n of reach) {
+              if (n.d === 0 || n.d > 6) continue;
+              if (powerups.some((u) => u.c === n.c && u.r === n.r)) {
+                bestPu = n;
+                break;
+              }
+            }
+            if (bestPu) chosen = bestPu.path;
+
+            // 2. Kill shot OR breach crate along hunt path
+            if (!chosen && bot.aiCooldown <= 0 && bot.activeBombs < bot.maxBombs) {
+              const hasLine = hasBlastLineToOpponent(bc, br, bot);
+              const oppVeryClose = players.some(
+                (o) => o.id !== bot.id && o.alive && (Math.abs(Math.floor(o.x) - bc) + Math.abs(Math.floor(o.y) - br)) <= 2
+              );
+              const nextStepIsCrate =
+                hunt && hunt.fullPath.length > 0 && grid[hunt.fullPath[0].r][hunt.fullPath[0].c] === TILE_CRATE;
+              const adjCrate = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => {
+                const nc = bc + dc, nr = br + dr;
+                return nc > 0 && nc < COLS - 1 && nr > 0 && nr < ROWS - 1 && grid[nr][nc] === TILE_CRATE;
+              });
+
+              const wantBomb = hasLine || oppVeryClose || nextStepIsCrate || (adjCrate && reach.length <= 4);
+              if (wantBomb) {
+                const escape = findSafeEscapeAfterBomb(bc, br, bot, targetC, targetR);
+                if (escape && escape.length > 0 && tryDropBomb(bot)) {
+                  bot.aiPath = escape;
+                  bot.aiEscapeMode = true;
+                  bot.aiCooldown = localDifficultyActive === 'hard' ? 0.55 : localDifficultyActive === 'normal' ? 0.95 : 1.35;
+                  chosen = escape;
+                }
+              }
+            }
+
+            // 3. Walk along safe prefix of the hunt path toward target (player or rival bot!)
+            if (!chosen && hunt && hunt.fullPath.length > 0) {
+              const safePrefix = [];
+              for (const step of hunt.fullPath) {
+                if (grid[step.r][step.c] !== TILE_EMPTY) break;
+                if (getBombAt(step.c, step.r)) break;
+                if (danger[step.r][step.c] < Infinity) break;
+                safePrefix.push(step);
+              }
+              if (safePrefix.length > 0) {
+                chosen = safePrefix;
+              }
+            }
+
+            // 4. Move to reachable safe tile closest to target (or best line-of-sight tile)
+            if (!chosen && reach.length > 1) {
+              let bestNode = null;
+              let bestScore = Infinity;
+              for (const n of reach) {
+                if (n.d === 0) continue;
+                let sc = Math.abs(targetC - n.c) + Math.abs(targetR - n.r) + n.d * 0.12;
+                // Reward tiles aligned on same row/col as any living enemy
+                const aligned = players.some((o) => o.id !== bot.id && o.alive && (Math.floor(o.x) === n.c || Math.floor(o.y) === n.r));
+                if (aligned) sc -= 1.2;
+                // Reward tiles next to a crate so bots breach obstacles if stuck
+                const nextToCrate =
+                  grid[n.r][n.c + 1] === TILE_CRATE || grid[n.r][n.c - 1] === TILE_CRATE ||
+                  grid[n.r + 1][n.c] === TILE_CRATE || grid[n.r - 1][n.c] === TILE_CRATE;
+                if (nextToCrate) sc -= 0.45;
+                if (sc < bestScore) { bestScore = sc; bestNode = n; }
+              }
+              if (bestNode) chosen = bestNode.path;
+            }
+
+            // 5. Ultimate fallback: never idle if any empty safe neighbor exists
+            if (!chosen || chosen.length === 0) {
+              const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+              const cands = [];
+              for (const [dc, dr] of dirs) {
+                const nc = bc + dc, nr = br + dr;
+                if (nc <= 0 || nc >= COLS - 1 || nr <= 0 || nr >= ROWS - 1) continue;
+                if (grid[nr][nc] !== TILE_EMPTY || getBombAt(nc, nr)) continue;
+                if (danger[nr][nc] < Infinity) continue;
+                cands.push({ c: nc, r: nr });
+              }
+              if (cands.length > 0) {
+                const pick = cands[Math.floor(Math.random() * cands.length)];
+                chosen = [pick];
+              }
+            }
+
+            bot.aiPath = chosen || [];
+          }
+        }
+
+        // Strict tile-by-tile steering with forgiving corner snap
+        let dx = 0, dy = 0;
+        while (bot.aiPath.length > 0) {
+          const step = bot.aiPath[0];
+          const tx = step.c + 0.5;
+          const ty = step.r + 0.5;
+          const mx = tx - bot.x;
+          const my = ty - bot.y;
+          if (Math.hypot(mx, my) < 0.16) {
+            bot.aiPath.shift();
+            continue;
+          }
+          if (!inDanger && !bot.aiEscapeMode && danger[step.r][step.c] < Infinity) {
+            bot.aiPath = [];
+            break;
+          }
+          if (Math.abs(mx) >= Math.abs(my)) dx = Math.sign(mx);
+          else dy = Math.sign(my);
+          break;
+        }
+
+        movePlayer(bot, dx, dy, dt);
+      }
+
+      function stepLocalSimulation(dt) {
+        if (roundPhase !== 'playing') return;
+
+        if (introTimer > 0) {
+          introTimer = Math.max(0, introTimer - dt);
+        } else {
+          roundTimer = Math.max(0, roundTimer - dt);
+        }
+
+        // Sudden Death
+        const sdThreshold = gameModeActive === 'campaign' ? currentStage.suddenAt : 30;
+        if (roundTimer <= sdThreshold && suddenQueue.length > 0 && introTimer <= 0) {
+          if (!suddenStarted) {
+            suddenStarted = true;
+            addFloat(COLS / 2, ROWS / 2 - 0.5, 'HORA EXTRA!', '#ef4444');
+            playSfx('sudden');
+          }
+          suddenTimer -= dt;
+          if (!suddenWarn) suddenWarn = suddenQueue[0];
+          if (suddenTimer <= 0 && suddenQueue.length > 0) {
+            const drop = suddenQueue.shift();
+            suddenWarn = suddenQueue[0] || null;
+            suddenTimer = 0.52;
+            grid[drop.r][drop.c] = TILE_SUDDEN;
+            addShake(4, 0.1);
+            for (let i = bombs.length - 1; i >= 0; i--) {
+              if (Math.floor(bombs[i].x) === drop.c && Math.floor(bombs[i].y) === drop.r) {
+                const ow = players.find((p) => p.id === bombs[i].ownerId);
+                if (ow && ow.activeBombs > 0) ow.activeBombs--;
+                bombs.splice(i, 1);
+              }
+            }
+            for (let i = powerups.length - 1; i >= 0; i--) {
+              if (powerups[i].c === drop.c && powerups[i].r === drop.r) powerups.splice(i, 1);
+            }
+            for (const pl of players) {
+              if (pl.alive && Math.floor(pl.x) === drop.c && Math.floor(pl.y) === drop.r) hitPlayer(pl, true);
+            }
+          }
+        }
+
+        // Players
+        if (introTimer <= 0) {
+          for (const p of players) {
+            if (p.invulnTimer > 0) {
+              p.invulnTimer = Math.max(0, p.invulnTimer - dt);
+              p.invuln = p.invulnTimer > 0;
+            } else {
+              p.invuln = false;
+            }
+            if (!p.alive) {
+              if (p.dyingTimer > 0) p.dyingTimer = Math.max(0, p.dyingTimer - dt);
+              continue;
+            }
+            if (p.isHuman) {
+              const inp = p.id === 1 ? getInputForP1() : getInputForP2();
+              movePlayer(p, inp.dx, inp.dy, dt);
+            } else {
+              updateBot(p, dt);
+            }
+            p.renderX = p.x;
+            p.renderY = p.y;
+
+            const pc = Math.floor(p.x);
+            const pr = Math.floor(p.y);
+            for (let i = powerups.length - 1; i >= 0; i--) {
+              const u = powerups[i];
+              if (u.c === pc && u.r === pr) {
+                const meta = POWERUP_META[u.type] || POWERUP_META.bomb;
+                if (u.type === 'bomb') p.maxBombs = Math.min(6, p.maxBombs + 1);
+                else if (u.type === 'flame') p.range = Math.min(6, p.range + 1);
+                else if (u.type === 'speed') p.speed = Math.min(6.4, p.speed + 0.5);
+                else if (u.type === 'kick') p.kick = true;
+                else if (u.type === 'shield') p.shield = true;
+                else if (u.type === 'pierce') p.pierce = true;
+                else if (u.type === 'remote') p.remote = true;
+                else if (u.type === 'invuln') { p.invulnTimer = 5.0; p.invuln = true; }
+                addFloat(p.x, p.y - 0.5, meta.label, meta.color);
+                addBurst(p.x, p.y, meta.color, 8);
+                playSfx('pickup');
+                powerups.splice(i, 1);
+              }
+            }
+          }
+        }
+
+        // Bombs
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          const b = bombs[i];
+          if (b.slideVx !== 0 || b.slideVy !== 0) {
+            const nx = b.x + b.slideVx * dt;
+            const ny = b.y + b.slideVy * dt;
+            const ac = Math.floor(nx + Math.sign(b.slideVx) * 0.42);
+            const ar = Math.floor(ny + Math.sign(b.slideVy) * 0.42);
+            const blocked =
+              ac < 0 || ac >= COLS || ar < 0 || ar >= ROWS ||
+              grid[ar][ac] !== TILE_EMPTY ||
+              bombs.some((ob) => ob !== b && Math.floor(ob.x) === ac && Math.floor(ob.y) === ar) ||
+              players.some((pl) => pl.alive && Math.abs(pl.x - nx) < 0.55 && Math.abs(pl.y - ny) < 0.55 && !b.passThrough[pl.id]);
+            if (blocked) {
+              b.c = Math.floor(b.x); b.r = Math.floor(b.y);
+              b.x = b.c + 0.5; b.y = b.r + 0.5;
+              b.slideVx = 0; b.slideVy = 0;
+            } else {
+              b.x = nx; b.y = ny; b.c = Math.floor(b.x); b.r = Math.floor(b.y);
+            }
+          }
+          b.fuse -= dt;
+          if (b.fuse <= 0) {
+            bombs.splice(i, 1);
+            detonateBomb(b);
+          }
+        }
+
+        // Flames
+        for (let i = flames.length - 1; i >= 0; i--) {
+          const fl = flames[i];
+          fl.timer -= dt;
+          for (const pl of players) {
+            if (pl.alive && Math.abs(pl.x - (fl.c + 0.5)) < 0.44 && Math.abs(pl.y - (fl.r + 0.5)) < 0.44) {
+              hitPlayer(pl, false);
+            }
+          }
+          if (fl.timer <= 0) flames.splice(i, 1);
+        }
+
+        for (const u of powerups) if (u.invuln > 0) u.invuln = Math.max(0, u.invuln - dt);
+
+        // End check
+        const alive = players.filter((p) => p.alive);
+        const p1DeadInCampaign = gameModeActive === 'campaign' && !players.find((p) => p.id === 1)?.alive;
+        if (alive.length <= 1 || roundTimer <= 0 || p1DeadInCampaign) {
+          roundCheckDelay += dt;
+          if (roundCheckDelay >= 0.72) {
+            const winner = alive.length === 1 ? alive[0] : (p1DeadInCampaign && alive.length > 0 ? alive[0] : null);
+            if (gameModeActive === 'campaign') {
+              roundPhase = 'match_end';
+              if (winner && winner.id === 1) {
+                const nextStage = currentStage.id < STAGES.length ? STAGES[currentStage.id] : null;
+                if (nextStage) saveHighestStage(nextStage.id);
+                showOverlay({
+                  tag: `FASE ${currentStage.id}/6 CONCLUÍDA`,
+                  title: nextStage ? 'VITÓRIA!' : 'CAMPEÃO TOTAL!',
+                  fighterId: winner.fighterId,
+                  desc: nextStage
+                    ? `${getFighter(winner.fighterId).name} avançou para a Fase ${nextStage.id}: ${nextStage.name}.`
+                    : `Você venceu todas as 6 fases de Office Bomber!`,
+                  unlockText: nextStage ? `Novos itens na Fase ${nextStage.id}: ${nextStage.newItems.join(' · ')}` : '',
+                  actions: nextStage
+                    ? [
+                        { label: `Próxima Fase →`, primary: true, onClick: () => { selectedStageId = nextStage.id; startLocalMatch('campaign', nextStage); } },
+                        { label: 'Menu', primary: false, onClick: returnToMenu },
+                      ]
+                    : [
+                        { label: 'Jogar Fase 1', primary: true, onClick: () => { selectedStageId = 1; startLocalMatch('campaign', STAGES[0]); } },
+                        { label: 'Menu', primary: false, onClick: returnToMenu },
+                      ],
+                });
+              } else {
+                showOverlay({
+                  tag: `FASE ${currentStage.id}/6`,
+                  title: 'DERROTA!',
+                  fighterId: winner ? winner.fighterId : selectedP1,
+                  desc: winner ? `${getFighter(winner.fighterId).name} eliminou você.` : 'Empate no tempo!',
+                  unlockText: '',
+                  actions: [
+                    { label: 'Tentar Novamente', primary: true, onClick: () => startLocalMatch('campaign', currentStage) },
+                    { label: 'Menu', primary: false, onClick: returnToMenu },
+                  ],
+                });
+              }
+            } else {
+              if (winner) {
+                winner.wins += 1;
+                localStageWins[winner.id] = winner.wins;
+              }
+              const champ = players.find((p) => p.wins >= WINS_TO_CHAMPION);
+              if (champ) {
+                roundPhase = 'match_end';
+                showOverlay({
+                  tag: 'FIM DA PARTIDA',
+                  title: `${getFighter(champ.fighterId).name} VENCEU!`,
+                  fighterId: champ.fighterId,
+                  desc: `${getFighter(champ.fighterId).quote}`,
+                  unlockText: '',
+                  actions: [
+                    { label: 'Revanche', primary: true, onClick: () => startLocalMatch(gameModeActive, currentStage) },
+                    { label: 'Menu', primary: false, onClick: returnToMenu },
+                  ],
+                });
+              } else {
+                roundPhase = 'round_end';
+                showOverlay({
+                  tag: `ROUND ${roundNumber}`,
+                  title: winner ? `${getFighter(winner.fighterId).name} LEVA O ROUND` : 'EMPATE!',
+                  fighterId: winner ? winner.fighterId : selectedP1,
+                  desc: 'Primeiro a vencer 2 rounds leva o troféu.',
+                  unlockText: '',
+                  actions: [
+                    { label: 'Próximo Round', primary: true, onClick: () => { roundNumber++; startLocalRound(false); } },
+                    { label: 'Menu', primary: false, onClick: returnToMenu },
+                  ],
+                });
+              }
+            }
+          }
+        }
+      }
+
+      // ---------- Online Multiplayer WebSocket Client ----------
+      const online = {
+        ws: null,
+        connected: false,
+        clientId: null,
+        roomCode: null,
+        hostClientId: null,
+        members: [],
+        arena: 'ice',
+        difficulty: 'normal',
+        fillBots: true,
+        mySlot: -1,
+      };
+
+      function showOnlineNotice(msg, isOk = false) {
+        if (!msg) { onlineNotice.classList.add('hidden'); return; }
+        onlineNotice.textContent = msg;
+        onlineNotice.classList.toggle('ok', isOk);
+        onlineNotice.classList.remove('hidden');
+      }
+
+      function wsSend(payload) {
+        if (online.ws && online.ws.readyState === WebSocket.OPEN) {
+          online.ws.send(JSON.stringify(payload));
+        }
+      }
+
+      function sendOnlineInputIfNeeded(dx, dy) {
+        if (!isOnlineGame) return;
+        if (dx === lastOnlineDx && dy === lastOnlineDy) return;
+        lastOnlineDx = dx;
+        lastOnlineDy = dy;
+        wsSend({ type: 'input', dx, dy });
+      }
+
+      function connectWs() {
+        if (online.ws && (online.ws.readyState === WebSocket.OPEN || online.ws.readyState === WebSocket.CONNECTING)) return;
+        const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+        const url = `${proto}${location.host}/bomber-ws`;
+        wsStatus.textContent = 'Conectando...';
+        const ws = new WebSocket(url);
+        online.ws = ws;
+
+        ws.addEventListener('open', () => {
+          online.connected = true;
+          wsStatus.textContent = 'Online';
+          showOnlineNotice('');
+        });
+
+        ws.addEventListener('close', () => {
+          online.connected = false;
+          wsStatus.textContent = 'Desconectado';
+          if (online.roomCode) {
+            showOnlineNotice('Conexão perdida com o servidor.');
+          }
+          online.ws = null;
+        });
+
+        ws.addEventListener('error', () => {
+          wsStatus.textContent = 'Erro WS';
+          showOnlineNotice('Não foi possível conectar ao servidor online.');
+        });
+
+        ws.addEventListener('message', (ev) => {
+          let msg;
+          try { msg = JSON.parse(ev.data); } catch { return; }
+          handleWsMessage(msg);
+        });
+      }
+
+      function renderOnlineLobby() {
+        const inRoom = Boolean(online.roomCode);
+        onlineJoinBox.classList.toggle('hidden', inRoom);
+        onlineLobbyBox.classList.toggle('hidden', !inRoom);
+        if (!inRoom) return;
+
+        lobbyCode.textContent = online.roomCode;
+        const isHost = online.clientId && online.clientId === online.hostClientId;
+        hostControls.classList.toggle('hidden', !isHost);
+        guestWaitMsg.classList.toggle('hidden', isHost);
+
+        onlineArena.value = online.arena;
+        onlineDifficulty.value = online.difficulty;
+        onlineFillBots.checked = online.fillBots;
+
+        lobbyMembers.innerHTML = '';
+        online.members.forEach((m) => {
+          const f = getFighter(m.fighterId);
+          const item = document.createElement('div');
+          item.className = 'member-item';
+          item.innerHTML = `
+            <img src="${f.src}" alt="${f.name}" referrerpolicy="no-referrer" />
+            <div class="member-info">
+              <div class="member-name">${escapeHtml(m.name)} ${m.clientId === online.clientId ? '(Você)' : ''}</div>
+              <div class="member-sub">${f.name} · Vitórias: ${m.wins}</div>
+            </div>
+            ${m.isHost ? '<span class="member-tag">HOST</span>' : ''}
+          `;
+          lobbyMembers.appendChild(item);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function handleWsMessage(msg) {
+        if (msg.type === 'welcome') {
+          online.clientId = msg.clientId;
+          return;
+        }
+        if (msg.type === 'room:error') {
+          showOnlineNotice(msg.message || 'Erro na sala.');
+          return;
+        }
+        if (msg.type === 'room:joined') {
+          online.roomCode = msg.code;
+          online.mySlot = msg.slot;
+          showOnlineNotice('');
+          renderOnlineLobby();
+          return;
+        }
+        if (msg.type === 'room:state') {
+          online.hostClientId = msg.hostClientId;
+          online.arena = msg.arena;
+          online.difficulty = msg.difficulty;
+          online.fillBots = msg.fillBots;
+          online.members = msg.members || [];
+          renderOnlineLobby();
+          if (msg.phase === 'lobby' && isOnlineGame && inGame) {
+            returnToMenu(true);
+          }
+          return;
+        }
+        if (msg.type === 'round:start') {
+          isOnlineGame = true;
+          gameModeActive = 'online';
+          activeArenaId = msg.activeArena || 'ice';
+          roundNumber = msg.roundNumber || 1;
+          grid = msg.grid || [];
+          roundTimer = msg.roundTimer || ROUND_TIME;
+          introTimer = 1.4;
+          roundPhase = 'playing';
+          bombs = [];
+          flames = [];
+          powerups = [];
+          particles = [];
+          floatTexts = [];
+          suddenWarn = null;
+          lastOnlineDx = 0;
+          lastOnlineDy = 0;
+          players = (msg.players || []).map((p) => ({
+            ...p,
+            renderX: p.x,
+            renderY: p.y,
+          }));
+          gameOverlay.classList.add('hidden');
+          showGameScreen();
+          footerHint.textContent = 'ONLINE · Mover: WASD ou Setas · Bomba: Espaço ou Enter · Detonar remoto: E, Q ou Shift Dir. · Chutar: andar contra a bomba';
+          updateHud();
+          return;
+        }
+        if (msg.type === 'game:state' && isOnlineGame) {
+          roundTimer = msg.roundTimer;
+          introTimer = msg.introTimer;
+          suddenWarn = msg.suddenWarn;
+
+          const byId = new Map(players.map((p) => [p.id, p]));
+          players = (msg.players || []).map((np) => {
+            const prev = byId.get(np.id);
+            return {
+              ...np,
+              renderX: prev ? prev.renderX : np.x,
+              renderY: prev ? prev.renderY : np.y,
+            };
+          });
+          bombs = msg.bombs || [];
+          flames = msg.flames || [];
+          powerups = msg.powerups || [];
+
+          for (const ev of (msg.events || [])) {
+            if (ev.kind === 'tile' && grid[ev.r]) {
+              grid[ev.r][ev.c] = ev.v;
+              if (ev.v === TILE_EMPTY) addBurst(ev.c + 0.5, ev.r + 0.5, '#fde68a', 8);
+            } else if (ev.kind === 'explosion') {
+              addBurst(ev.c + 0.5, ev.r + 0.5, '#fb923c', 14);
+              addShake(5 + (ev.range || 2), 0.2);
+              playSfx('explode');
+            } else if (ev.kind === 'float') {
+              addFloat(ev.x, ev.y, ev.text, ev.color || '#f8fafc');
+            } else if (ev.kind === 'ko') {
+              addFloat(ev.x, ev.y - 0.35, ev.text || 'K.O.!', ev.color || '#fca5a5');
+              addBurst(ev.x, ev.y, '#ef4444', 20);
+              addShake(8, 0.28);
+            } else if (ev.kind === 'sfx') {
+              playSfx(ev.name);
+            }
+          }
+          return;
+        }
+        if (msg.type === 'round:end' && isOnlineGame) {
+          roundPhase = 'round_end';
+          const winner = (msg.players || []).find((p) => p.id === msg.winnerId);
+          const isHost = online.clientId === online.hostClientId;
+          showOverlay({
+            tag: `ONLINE · ROUND ${msg.roundNumber}`,
+            title: winner ? `${winner.label} (${getFighter(winner.fighterId).name}) VENCEU` : 'EMPATE!',
+            fighterId: winner ? winner.fighterId : selectedP1,
+            desc: isHost ? 'Inicie o próximo round quando estiver pronto.' : 'Aguardando o anfitrião iniciar o próximo round...',
+            unlockText: '',
+            actions: isHost
+              ? [
+                  { label: 'Próximo Round', primary: true, onClick: () => wsSend({ type: 'round:next' }) },
+                  { label: 'Voltar ao Lobby', primary: false, onClick: () => wsSend({ type: 'room:back_lobby' }) },
+                ]
+              : [
+                  { label: 'Sair da Sala', primary: false, onClick: () => { wsSend({ type: 'room:leave' }); online.roomCode = null; returnToMenu(); } },
+                ],
+          });
+          return;
+        }
+        if (msg.type === 'match:end' && isOnlineGame) {
+          roundPhase = 'match_end';
+          const winner = (msg.players || []).find((p) => p.id === msg.winnerId);
+          const isHost = online.clientId === online.hostClientId;
+          showOverlay({
+            tag: 'FIM DA PARTIDA ONLINE',
+            title: winner ? `${winner.label} CAMPEÃO!` : 'EMPATE!',
+            fighterId: winner ? winner.fighterId : selectedP1,
+            desc: winner ? getFighter(winner.fighterId).quote : '',
+            unlockText: '',
+            actions: isHost
+              ? [
+                  { label: 'Jogar Novamente', primary: true, onClick: () => wsSend({ type: 'round:next' }) },
+                  { label: 'Lobby da Sala', primary: false, onClick: () => wsSend({ type: 'room:back_lobby' }) },
+                ]
+              : [
+                  { label: 'Sair da Sala', primary: false, onClick: () => { wsSend({ type: 'room:leave' }); online.roomCode = null; returnToMenu(); } },
+                ],
+          });
+        }
+      }
+
+      btnCreateRoom.addEventListener('click', () => {
+        connectWs();
+        const tryCreate = () => {
+          wsSend({
+            type: 'room:create',
+            fighterId: selectedP1,
+            name: onlineName.value.trim() || getFighter(selectedP1).name,
+            arena: onlineArena.value,
+            difficulty: onlineDifficulty.value,
+            fillBots: onlineFillBots.checked,
+          });
+        };
+        if (online.connected) tryCreate();
+        else setTimeout(tryCreate, 450);
+      });
+
+      btnJoinRoom.addEventListener('click', () => {
+        const code = onlineRoomInput.value.trim().toUpperCase();
+        if (code.length < 4) { showOnlineNotice('Digite o código de 5 letras da sala.'); return; }
+        connectWs();
+        const tryJoin = () => {
+          wsSend({
+            type: 'room:join',
+            code,
+            fighterId: selectedP1,
+            name: onlineName.value.trim() || getFighter(selectedP1).name,
+          });
+        };
+        if (online.connected) tryJoin();
+        else setTimeout(tryJoin, 450);
+      });
+
+      btnCopyInvite.addEventListener('click', async () => {
+        if (!online.roomCode) return;
+        const inviteUrl = `${location.origin}${location.pathname}?room=${online.roomCode}`;
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          btnCopyInvite.textContent = 'Copiado!';
+          setTimeout(() => { btnCopyInvite.textContent = 'Copiar Link'; }, 1600);
+        } catch {
+          showOnlineNotice(`Link da sala: ${inviteUrl}`, true);
+        }
+      });
+
+      onlineArena.addEventListener('change', () => wsSend({ type: 'room:update', arena: onlineArena.value }));
+      onlineDifficulty.addEventListener('change', () => wsSend({ type: 'room:update', difficulty: onlineDifficulty.value }));
+      onlineFillBots.addEventListener('change', () => wsSend({ type: 'room:update', fillBots: onlineFillBots.checked }));
+      btnStartOnline.addEventListener('click', () => wsSend({ type: 'room:start' }));
+      btnLeaveRoom.addEventListener('click', () => {
+        wsSend({ type: 'room:leave' });
+        online.roomCode = null;
+        showOnlineNotice('');
+        renderOnlineLobby();
+      });
+
+      // ---------- Screen Navigation ----------
+      function showOverlay({ tag, title, fighterId, desc, unlockText, actions }) {
+        overlayTag.textContent = tag;
+        overlayTitle.textContent = title;
+        const f = getFighter(fighterId);
+        overlayPortrait.src = f.src;
+        overlayPortrait.classList.remove('hidden');
+        overlayDesc.textContent = desc || '';
+        if (unlockText) {
+          overlayUnlock.textContent = unlockText;
+          overlayUnlock.classList.remove('hidden');
+        } else {
+          overlayUnlock.classList.add('hidden');
+        }
+        overlayActions.innerHTML = '';
+        actions.forEach((act) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = act.primary ? 'primary-btn' : 'secondary-btn';
+          b.textContent = act.label;
+          b.addEventListener('click', act.onClick);
+          overlayActions.appendChild(b);
+        });
+        gameOverlay.classList.remove('hidden');
+      }
+
+      function showGameScreen() {
+        inGame = true;
+        menuScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+        btnBackMenu.classList.remove('hidden');
+        lastFrameMs = performance.now();
+        if (!rafId) rafId = requestAnimationFrame(loop);
+      }
+
+      function returnToMenu(keepOnlineRoom = false) {
+        if (isOnlineGame && !keepOnlineRoom && online.roomCode) {
+          wsSend({ type: 'room:leave' });
+          online.roomCode = null;
+        }
+        inGame = false;
+        isOnlineGame = false;
+        clearKeys();
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+        gameScreen.classList.add('hidden');
+        menuScreen.classList.remove('hidden');
+        btnBackMenu.classList.add('hidden');
+        gameOverlay.classList.add('hidden');
+        renderStages();
+        renderOnlineLobby();
+      }
+
+      btnBackMenu.addEventListener('click', () => returnToMenu(false));
+      btnHomeBrand.addEventListener('click', () => { if (inGame) returnToMenu(false); });
+      btnStartCampaign.addEventListener('click', () => startLocalMatch('campaign', STAGES[selectedStageId - 1]));
+      btnStartLocal.addEventListener('click', () => startLocalMatch(mode, STAGES[0]));
+
+      // ---------- HUD ----------
+      function renderHudCard(p) {
+        const f = getFighter(p.fighterId);
+        const isYou = isOnlineGame ? p.clientId === online.clientId : p.id === 1;
+        const badges = [];
+        badges.push(`<span style="color:#38bdf8">B:${p.maxBombs}</span>`);
+        badges.push(`<span style="color:#f59e0b">F:${p.range}</span>`);
+        if (p.kick) badges.push(`<span style="color:#f472b6">CH</span>`);
+        if (p.shield) badges.push(`<span style="color:#60a5fa">ES</span>`);
+        if (p.pierce) badges.push(`<span style="color:#fb923c">PR</span>`);
+        if (p.remote) {
+          const rmKey = (!isOnlineGame && gameModeActive === 'vs2p' && p.id === 2) ? '⇧' : 'E';
+          badges.push(`<span style="color:#c084fc">RM(${rmKey})</span>`);
+        }
+        if (p.invuln) badges.push(`<span style="color:#facc15">IN</span>`);
+
+        return `
+          <div class="hud-card ${p.alive ? '' : 'dead'} ${isYou ? 'you' : ''}">
+            <img src="${f.src}" alt="${f.name}" referrerpolicy="no-referrer" />
+            <div class="hud-info">
+              <div class="hud-name">
+                <span>${escapeHtml(p.label)}</span>
+                ${gameModeActive !== 'campaign' ? `<span class="hud-wins">★${p.wins || 0}</span>` : ''}
+              </div>
+              <div class="hud-items">${badges.join('')}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function updateHud() {
+        const half = Math.ceil(players.length / 2);
+        hudLeft.innerHTML = players.slice(0, half).map(renderHudCard).join('');
+        hudRight.innerHTML = players.slice(half).map(renderHudCard).join('');
+
+        if (gameModeActive === 'campaign') hudStage.textContent = `FASE ${currentStage.id}/6`;
+        else if (gameModeActive === 'online') hudStage.textContent = `SALA ${online.roomCode || ''} · R${roundNumber}`;
+        else hudStage.textContent = `ROUND ${roundNumber}`;
+
+        const sec = Math.max(0, Math.ceil(roundTimer));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        hudTimer.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        const sdLimit = gameModeActive === 'campaign' ? currentStage.suddenAt : 30;
+        hudTimer.classList.toggle('danger', sec <= sdLimit);
+
+        // Toggle mobile remote detonate button
+        const me = isOnlineGame
+          ? players.find((p) => p.clientId === online.clientId && p.alive)
+          : players.find((p) => p.id === 1 && p.alive && p.isHuman);
+        btnTouchDetonate.classList.toggle('hidden', !(me && me.remote));
+      }
+
+      // ---------- Canvas Renderer ----------
+      function render(nowMs) {
+        const t = nowMs / 1000;
+        const arena = getArena(activeArenaId);
+
+        ctx.save();
+        if (shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * shakeMag * 2;
+          const sy = (Math.random() - 0.5) * shakeMag * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // Background arena texture
+        const bgImg = arenaImgs[arena.id];
+        if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+          ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = 'rgba(6, 10, 20, 0.28)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else {
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Grid floor sheen
+        for (let r = 1; r < ROWS - 1; r++) {
+          for (let c = 1; c < COLS - 1; c++) {
+            if ((r + c) % 2 === 0) {
+              ctx.fillStyle = 'rgba(255,255,255,0.035)';
+              ctx.fillRect(c * TILE, r * TILE, TILE, TILE);
+            }
+          }
+        }
+
+        // Sudden Death warning tile
+        if (suddenWarn) {
+          const pulse = 0.3 + 0.35 * Math.sin(t * 16);
+          ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+          ctx.fillRect(suddenWarn.c * TILE, suddenWarn.r * TILE, TILE, TILE);
+          ctx.strokeStyle = '#fca5a5';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(suddenWarn.c * TILE + 3, suddenWarn.r * TILE + 3, TILE - 6, TILE - 6);
+        }
+
+        // Walls, Crates, Sudden blocks
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = grid[r] ? grid[r][c] : 0;
+            const x = c * TILE;
+            const y = r * TILE;
+            if (cell === TILE_WALL) {
+              ctx.fillStyle = arena.wallSide;
+              ctx.fillRect(x, y, TILE, TILE);
+              ctx.fillStyle = arena.wallTop;
+              ctx.fillRect(x + 3, y + 3, TILE - 6, TILE - 11);
+              ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(x + 3, y + 3, TILE - 6, TILE - 11);
+            } else if (cell === TILE_SUDDEN) {
+              ctx.fillStyle = '#450a0a';
+              ctx.fillRect(x, y, TILE, TILE);
+              ctx.fillStyle = '#991b1b';
+              ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 12);
+              ctx.strokeStyle = '#fca5a5';
+              ctx.lineWidth = 2;
+              ctx.strokeRect(x + 4, y + 4, TILE - 8, TILE - 12);
+            } else if (cell === TILE_CRATE) {
+              ctx.fillStyle = 'rgba(0,0,0,0.35)';
+              ctx.fillRect(x + 5, y + 8, TILE - 8, TILE - 8);
+              ctx.fillStyle = arena.crate;
+              ctx.fillRect(x + 4, y + 4, TILE - 8, TILE - 8);
+              ctx.strokeStyle = arena.crateLine;
+              ctx.lineWidth = 2;
+              ctx.strokeRect(x + 7, y + 7, TILE - 14, TILE - 14);
+              ctx.beginPath();
+              ctx.moveTo(x + 7, y + 7);
+              ctx.lineTo(x + TILE - 7, y + TILE - 7);
+              ctx.moveTo(x + TILE - 7, y + 7);
+              ctx.lineTo(x + 7, y + TILE - 7);
+              ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Power-ups
+        for (const u of powerups) {
+          const meta = POWERUP_META[u.type] || POWERUP_META.bomb;
+          const cx = (u.c + 0.5) * TILE;
+          const cy = (u.r + 0.5) * TILE + Math.sin(t * 6 + u.c) * 3;
+          ctx.save();
+          ctx.fillStyle = meta.bg;
+          ctx.strokeStyle = meta.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(cx - 17, cy - 17, 34, 34, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 13px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(meta.code, cx, cy + 1);
+          ctx.restore();
+        }
+
+        // Flames
+        for (const fl of flames) {
+          const ratio = Math.max(0, Math.min(1, fl.timer / FLAME_DURATION));
+          const x = fl.c * TILE;
+          const y = fl.r * TILE;
+          ctx.fillStyle = `rgba(249, 115, 22, ${0.4 + ratio * 0.55})`;
+          ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+          ctx.fillStyle = `rgba(254, 240, 138, ${ratio})`;
+          ctx.fillRect(x + 12, y + 12, TILE - 24, TILE - 24);
+        }
+
+        // Bombs
+        for (const b of bombs) {
+          const cx = b.x * TILE;
+          const cy = b.y * TILE;
+          const pulseFreq = b.remote ? 6 : (b.fuse < 0.8 ? 22 : 9);
+          const sc = 1 + Math.sin(t * pulseFreq) * 0.08;
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(sc, sc);
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath();
+          ctx.ellipse(0, 15, 16, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = b.remote ? '#581c87' : '#111827';
+          ctx.strokeStyle = b.remote ? '#c084fc' : (b.fuse < 0.8 ? '#ef4444' : '#94a3b8');
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 2, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Fuse spark
+          ctx.fillStyle = b.remote ? '#e879f9' : '#facc15';
+          ctx.beginPath();
+          ctx.arc(8, -14, b.fuse < 0.8 ? 6 : 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Players (sorted by Y for clean overlap)
+        const sorted = [...players].sort((a, b) => (a.renderY || a.y) - (b.renderY || b.y));
+        for (const p of sorted) {
+          if (!p.alive && p.dyingTimer <= 0) continue;
+          const f = getFighter(p.fighterId);
+          const px = (p.renderX !== undefined ? p.renderX : p.x) * TILE;
+          const py = (p.renderY !== undefined ? p.renderY : p.y) * TILE;
+          const bob = p.moving && p.alive ? Math.sin(t * 16) * 2.5 : 0;
+
+          ctx.save();
+          if (!p.alive) ctx.globalAlpha = Math.max(0, p.dyingTimer / 0.7);
+          ctx.translate(px, py + bob);
+
+          // Ground shadow
+          ctx.fillStyle = 'rgba(0,0,0,0.42)';
+          ctx.beginPath();
+          ctx.ellipse(0, 18, 17, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Invulnerability golden aura
+          if (p.invuln || p.invulnTimer > 0) {
+            ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + Math.sin(t * 18) * 0.4})`;
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(0, -1, 25, 0, Math.PI * 2);
+            ctx.stroke();
+          } else if (p.shield) {
+            ctx.strokeStyle = `rgba(96, 165, 250, ${0.65 + Math.sin(t * 8) * 0.25})`;
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(0, -1, 24, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Fighter circular portrait head
+          ctx.fillStyle = f.shirt;
+          ctx.beginPath();
+          ctx.arc(0, 0, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          const img = fighterImgs[f.id];
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.clip();
+          if (img && img.complete && img.naturalWidth > 0) {
+            ctx.drawImage(img, f.head.sx, f.head.sy, f.head.sw, f.head.sh, -18, -18, 36, 36);
+          } else {
+            ctx.fillStyle = f.c1;
+            ctx.fillRect(-18, -18, 36, 36);
+          }
+          ctx.restore();
+
+          // Team/Player ring
+          const isYou = isOnlineGame ? p.clientId === online.clientId : p.id === 1;
+          ctx.strokeStyle = isYou ? '#38bdf8' : (p.id === 2 && gameModeActive === 'vs2p' ? '#fb923c' : f.c1);
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, 19, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Nameplate above head
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+          ctx.fillRect(-20, -34, 40, 12);
+          ctx.fillStyle = isYou ? '#38bdf8' : '#f8fafc';
+          ctx.fillText(p.label.slice(0, 6), 0, -25);
+
+          ctx.restore();
+        }
+
+        // Particles
+        for (const pt of particles) {
+          const a = Math.max(0, pt.life / pt.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x * TILE, pt.y * TILE, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Floating Callouts
+        for (const ft of floatTexts) {
+          const a = Math.max(0, ft.life / ft.maxLife);
+          ctx.globalAlpha = a;
+          ctx.font = '700 14px "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#020617';
+          ctx.fillText(ft.text, ft.x * TILE + 1, ft.y * TILE + 1);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x * TILE, ft.y * TILE);
+        }
+        ctx.globalAlpha = 1;
+
+        // Round intro banner
+        if (introTimer > 0 && roundPhase === 'playing') {
+          ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+          ctx.fillRect(0, canvas.height / 2 - 44, canvas.width, 88);
+          ctx.font = '700 38px "Chakra Petch", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#facc15';
+          const text = introTimer > 0.45
+            ? (gameModeActive === 'campaign' ? `FASE ${currentStage.id}: ${currentStage.name.toUpperCase()}` : `ROUND ${roundNumber}`)
+            : 'BOMBA!';
+          ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+        }
+
+        ctx.restore();
+      }
+
+      // ---------- Main Loop ----------
+      let hudAccum = 0;
+      function loop(nowMs) {
+        if (!inGame) return;
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+        lastFrameMs = nowMs;
+
+        if (isOnlineGame) {
+          if (roundPhase === 'playing' && introTimer <= 0) {
+            const inp = getInputForP1();
+            sendOnlineInputIfNeeded(inp.dx, inp.dy);
+          }
+          // Smooth interpolation towards server coordinates
+          const k = Math.min(1, dt * 16);
+          for (const p of players) {
+            p.renderX = (p.renderX !== undefined ? p.renderX : p.x) + (p.x - (p.renderX !== undefined ? p.renderX : p.x)) * k;
+            p.renderY = (p.renderY !== undefined ? p.renderY : p.y) + (p.y - (p.renderY !== undefined ? p.renderY : p.y)) * k;
+          }
+        } else {
+          stepLocalSimulation(dt);
+        }
+
+        // Particles & floats & shake
+        if (shakeTimer > 0) {
+          shakeTimer = Math.max(0, shakeTimer - dt);
+          if (shakeTimer === 0) shakeMag = 0;
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.y -= 0.7 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+
+        render(nowMs);
+
+        hudAccum += dt;
+        if (hudAccum >= 0.1) {
+          hudAccum = 0;
+          updateHud();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // ---------- Init & Deep Link (?room=CODE) ----------
+      renderRoster();
+      updatePreview();
+      renderStages();
+      renderLocalArenas();
+      renderControlsAndItems();
+
+      const params = new URLSearchParams(location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        onlineRoomInput.value = roomParam.trim().toUpperCase().slice(0, 5);
+        setMode('online');
+      }
+    })();
+  </script>
+</body>
+</html>

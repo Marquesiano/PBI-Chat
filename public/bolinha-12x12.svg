@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12">
+  <defs>
+    <clipPath id="circleClip">
+      <circle cx="6" cy="6" r="6"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#circleClip)">
+    <rect x="0" y="0" width="6" height="12" fill="#14387F"/>
+    <rect x="6" y="0" width="6" height="12" fill="#F01E23"/>
+  </g>
+</svg>

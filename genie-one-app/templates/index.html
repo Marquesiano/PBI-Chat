@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assistente de Dados — Genie One</title>
+  <meta name="description" content="Converse em português com o assistente de dados corporativos Genie One do Azure Databricks." />
+  <style>
+    :root {
+      --primary: #077A9D;
+      --primary-hover: #066380;
+      --primary-soft: #E8F4F8;
+      --bg: #F4F6F8;
+      --surface: #FFFFFF;
+      --border: #D9E2EC;
+      --border-subtle: #E6ECF1;
+      --text: #102A43;
+      --text-secondary: #486581;
+      --text-muted: #627D98;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --danger-border: #FECDCA;
+      --warn-bg: #FFFAEB;
+      --warn-border: #FEDF89;
+      --warn-text: #93370D;
+      --font: "Segoe UI", Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      max-width: 100%;
+    }
+
+    /* Header */
+    .header {
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.2;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .user-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      max-width: 180px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-right: 4px;
+    }
+
+    .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 7px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #F0F4F8;
+      border-color: #BCCCDC;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      border: 1px solid var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Setup Banner (exibido somente se Databricks não estiver configurado) */
+    .config-banner {
+      display: none;
+      flex-shrink: 0;
+      background-color: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 9px 20px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      text-align: center;
+    }
+
+    .config-banner.visible {
+      display: block;
+    }
+
+    /* Chat Area */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 16px 16px;
+    }
+
+    .chat-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Welcome */
+    .welcome-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+    }
+
+    .welcome-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .welcome-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+
+    .example-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .example-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font);
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--primary);
+      background-color: var(--primary-soft);
+      border: 1px solid #CBE4EC;
+      border-radius: 8px;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .example-btn:hover:not(:disabled) {
+      background-color: #DDF0F6;
+      border-color: var(--primary);
+    }
+
+    .example-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* Messages */
+    .msg-row {
+      display: flex;
+      width: 100%;
+    }
+
+    .msg-row.user {
+      justify-content: flex-end;
+    }
+
+    .msg-row.assistant {
+      justify-content: flex-start;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.55;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-bottom-right-radius: 3px;
+      white-space: pre-wrap;
+    }
+
+    .msg-row.assistant .msg-bubble {
+      background-color: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+      max-width: 92%;
+    }
+
+    .msg-row.error .msg-bubble {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+      border-bottom-left-radius: 3px;
+      max-width: 88%;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .copy-btn {
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 2px 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .copy-btn:hover {
+      background-color: #F0F4F8;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Markdown Styles */
+    .md-content > :first-child {
+      margin-top: 0;
+    }
+
+    .md-content > :last-child {
+      margin-bottom: 0;
+    }
+
+    .md-content p {
+      margin: 0 0 10px;
+    }
+
+    .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
+      margin: 14px 0 8px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .md-content h1 { font-size: 17px; }
+    .md-content h2 { font-size: 15.5px; }
+    .md-content h3 { font-size: 14.5px; }
+
+    .md-content ul, .md-content ol {
+      margin: 6px 0 10px;
+      padding-left: 22px;
+    }
+
+    .md-content li {
+      margin-bottom: 4px;
+    }
+
+    .md-content code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      background-color: #F0F4F8;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0B4F66;
+    }
+
+    .md-content pre {
+      background-color: #102A43;
+      color: #F0F4F8;
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+
+    .md-content pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    .md-content blockquote {
+      margin: 8px 0;
+      padding: 6px 12px;
+      border-left: 3px solid var(--primary);
+      background-color: #F8FAFC;
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+      background-color: var(--surface);
+    }
+
+    .md-content thead th {
+      background-color: #F0F4F8;
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .md-content tbody td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .md-content tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .md-content tbody tr:hover td {
+      background-color: #F7FAFC;
+    }
+
+    /* Thinking indicator */
+    .loading-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      border-bottom-left-radius: 3px;
+      padding: 12px 16px;
+      max-width: 90%;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid #D9E2EC;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .loading-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Composer */
+    .composer-wrap {
+      flex-shrink: 0;
+      background-color: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 14px;
+    }
+
+    .composer-inner {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .composer-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .composer-input {
+      flex: 1;
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text);
+      background-color: #FFFFFF;
+      border: 1px solid #BCCCDC;
+      border-radius: 8px;
+      padding: 10px 13px;
+      resize: none;
+      min-height: 44px;
+      max-height: 160px;
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .composer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(7, 122, 157, 0.14);
+    }
+
+    .composer-input:disabled {
+      background-color: #F4F6F8;
+      color: var(--text-muted);
+    }
+
+    .send-btn {
+      height: 44px;
+      padding: 0 18px;
+      flex-shrink: 0;
+    }
+
+    .composer-hint {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+
+    .conv-status {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Password Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(16, 42, 67, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 12px 32px rgba(16, 42, 67, 0.16);
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 6px;
+    }
+
+    .modal-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+
+    .modal-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      border: 1px solid #BCCCDC;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .modal-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(7, 122, 157, 0.14);
+    }
+
+    .modal-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .modal-error.visible {
+      display: block;
+    }
+
+    .modal-submit {
+      width: 100%;
+      height: 40px;
+      justify-content: center;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .header {
+        padding: 0 12px;
+        height: 58px;
+      }
+      .brand-sub, .user-label, .composer-hint-keys {
+        display: none;
+      }
+      .btn {
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+      .chat-scroll {
+        padding: 16px 10px 12px;
+      }
+      .welcome-card {
+        padding: 16px;
+      }
+      .msg-bubble {
+        max-width: 92%;
+        font-size: 13.5px;
+      }
+      .composer-wrap {
+        padding: 10px 12px 12px;
+      }
+      .send-btn {
+        padding: 0 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Assistente de Dados</div>
+          <div class="brand-sub">Genie One · Azure Databricks</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="userLabel" class="user-label" style="display:none;"></span>
+        <a id="downloadBundleBtn" href="/api/genie/download-package" class="btn btn-secondary" style="display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Baixar Flask (.zip)
+        </a>
+        <button id="newConvBtn" type="button" class="btn btn-secondary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Nova conversa
+        </button>
+      </div>
+    </header>
+
+    <div id="configBanner" class="config-banner" role="status">
+      Conexão com o Azure Databricks pendente neste servidor. Configure
+      <strong>DATABRICKS_HOST</strong> com <strong>DATABRICKS_TOKEN</strong> (ou
+      <strong>DATABRICKS_CLIENT_ID</strong> e <strong>DATABRICKS_CLIENT_SECRET</strong>) para consultar os dados reais.
+    </div>
+
+    <main id="chatScroll" class="chat-scroll" aria-live="polite">
+      <div id="chatInner" class="chat-inner">
+        <section class="welcome-card" id="welcomeCard">
+          <h1 class="welcome-title">Olá! Como posso ajudar com os dados hoje?</h1>
+          <p class="welcome-desc">
+            Faça perguntas em português sobre os indicadores e tabelas autorizadas da empresa.
+            Você pode fazer perguntas de acompanhamento na mesma conversa — o contexto é mantido até você clicar em <strong>Nova conversa</strong>.
+          </p>
+          <div class="example-label">Exemplo de pergunta</div>
+          <button type="button" class="example-btn" id="exampleBtn">
+            Quantos planos de ação em atraso a Dir de Riscos e Controladoria Local tem em 2026?
+          </button>
+        </section>
+      </div>
+    </main>
+
+    <footer class="composer-wrap">
+      <div class="composer-inner">
+        <form id="composerForm" class="composer-form">
+          <textarea
+            id="questionInput"
+            class="composer-input"
+            rows="1"
+            maxlength="25000"
+            placeholder="Digite sua pergunta sobre os dados..."
+            aria-label="Digite sua pergunta"
+          ></textarea>
+          <button id="sendBtn" type="submit" class="btn btn-primary send-btn">
+            Enviar
+          </button>
+        </form>
+        <div class="composer-hint">
+          <span class="composer-hint-keys">Enter envia · Shift+Enter quebra linha</span>
+          <span id="convStatus" class="conv-status">Nova conversa</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal de senha compartilhada (usado quando APP_PASSWORD está definida e não há SSO Entra ID) -->
+  <div id="passwordModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 id="modalTitle" class="modal-title">Acesso ao Assistente de Dados</h2>
+      <p class="modal-desc">Informe a senha compartilhada para iniciar suas consultas no Genie One.</p>
+      <form id="passwordForm">
+        <input id="passwordInput" class="modal-input" type="password" autocomplete="current-password" placeholder="Senha de acesso" required />
+        <div id="passwordError" class="modal-error"></div>
+        <button type="submit" class="btn btn-primary modal-submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Markdown (marked.js) + sanitização segura (DOMPurify) via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const EXAMPLE_PROMPT =
+        "Quantos planos de ação em atraso a Dir de Riscos e Controladoria Local tem em 2026?";
+
+      // Mantidos somente em memória (nunca salvamos senha ou tokens em localStorage).
+      let conversationId = null;
+      let appPassword = "";
+      let isBusy = false;
+      let timerHandle = null;
+      let loadingRow = null;
+      let loadingTitleEl = null;
+      let loadingSubEl = null;
+      let loadingStartedAt = 0;
+
+      const chatScroll = document.getElementById("chatScroll");
+      const chatInner = document.getElementById("chatInner");
+      const composerForm = document.getElementById("composerForm");
+      const questionInput = document.getElementById("questionInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const newConvBtn = document.getElementById("newConvBtn");
+      const exampleBtn = document.getElementById("exampleBtn");
+      const convStatus = document.getElementById("convStatus");
+      const configBanner = document.getElementById("configBanner");
+      const userLabel = document.getElementById("userLabel");
+      const downloadBundleBtn = document.getElementById("downloadBundleBtn");
+      const passwordModal = document.getElementById("passwordModal");
+      const passwordForm = document.getElementById("passwordForm");
+      const passwordInput = document.getElementById("passwordInput");
+      const passwordError = document.getElementById("passwordError");
+
+      if (window.marked) {
+        window.marked.setOptions({
+          gfm: true,
+          breaks: true,
+        });
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function renderMarkdownSafe(markdown) {
+        if (window.marked && window.DOMPurify) {
+          const rawHtml = window.marked.parse(String(markdown || ""));
+          const clean = window.DOMPurify.sanitize(rawHtml, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ["style", "script", "iframe", "object", "embed", "form"],
+          });
+          const temp = document.createElement("div");
+          temp.innerHTML = clean;
+          // Envolve tabelas para rolagem horizontal no celular.
+          const tables = temp.querySelectorAll("table");
+          tables.forEach(function (tbl) {
+            const wrap = document.createElement("div");
+            wrap.className = "table-wrap";
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+          });
+          // Links externos seguros.
+          temp.querySelectorAll("a").forEach(function (link) {
+            const href = link.getAttribute("href") || "";
+            if (!/^https?:\/\//i.test(href)) {
+              link.removeAttribute("href");
+            } else {
+              link.setAttribute("target", "_blank");
+              link.setAttribute("rel", "noopener noreferrer");
+            }
+          });
+          return temp;
+        }
+        const fallback = document.createElement("div");
+        fallback.innerHTML = "<pre style='white-space:pre-wrap;background:#F0F4F8;color:#102A43;margin:0;'>" + escapeHtml(markdown) + "</pre>";
+        return fallback;
+      }
+
+      function scrollToBottom() {
+        chatScroll.scrollTop = chatScroll.scrollHeight;
+      }
+
+      function updateConvStatus() {
+        convStatus.textContent = conversationId
+          ? "Conversa ativa (contexto mantido)"
+          : "Nova conversa";
+      }
+
+      function setBusy(next) {
+        isBusy = next;
+        sendBtn.disabled = next;
+        questionInput.disabled = next;
+        exampleBtn.disabled = next;
+        newConvBtn.disabled = next;
+      }
+
+      function autoResize() {
+        questionInput.style.height = "auto";
+        questionInput.style.height = Math.min(questionInput.scrollHeight, 160) + "px";
+      }
+
+      function appendUserMessage(text) {
+        const row = document.createElement("div");
+        row.className = "msg-row user";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        row.appendChild(bubble);
+        chatInner.appendChild(row);
+        scrollToBottom();
+      }
+
+      function appendAssistantMessage(markdownText) {
+        const row = document.createElement("div");
+        row.className = "msg-row assistant";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        const content = document.createElement("div");
+        content.className = "md-content";
+        content.appendChild(renderMarkdownSafe(markdownText));
+        bubble.appendChild(content);
+
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const timeSpan = document.createElement("span");
+        timeSpan.textContent = "Genie One · " + hh + ":" + mm;
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "Copiar resposta";
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(markdownText).then(function () {
+              copyBtn.textContent = "Copiado";
+              setTimeout(function () {
+                copyBtn.textContent = "Copiar resposta";
+              }, 1800);
+            });
+          }
+        });
+
+        meta.appendChild(timeSpan);
+        meta.appendChild(copyBtn);
+        bubble.appendChild(meta);
+        row.appendChild(bubble);
+        chatInner.appendChild(row);
+        scrollToBottom();
+      }
+
+      function appendErrorMessage(message) {
+        const row = document.createElement("div");
+        row.className = "msg-row error";
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = message;
+        row.appendChild(bubble);
+        chatInner.appendChild(row);
+        scrollToBottom();
+      }
+
+      function showLoading(initialText) {
+        hideLoading();
+        loadingStartedAt = Date.now();
+        loadingRow = document.createElement("div");
+        loadingRow.className = "msg-row assistant";
+
+        const card = document.createElement("div");
+        card.className = "loading-card";
+
+        const spinner = document.createElement("div");
+        spinner.className = "spinner";
+        spinner.setAttribute("aria-hidden", "true");
+
+        const textWrap = document.createElement("div");
+        loadingTitleEl = document.createElement("div");
+        loadingTitleEl.className = "loading-title";
+        loadingTitleEl.textContent = initialText || "Analisando os dados... pode levar 1–2 minutos.";
+
+        loadingSubEl = document.createElement("div");
+        loadingSubEl.className = "loading-sub";
+        loadingSubEl.textContent = "Tempo decorrido: 0s";
+
+        textWrap.appendChild(loadingTitleEl);
+        textWrap.appendChild(loadingSubEl);
+        card.appendChild(spinner);
+        card.appendChild(textWrap);
+        loadingRow.appendChild(card);
+        chatInner.appendChild(loadingRow);
+        scrollToBottom();
+
+        timerHandle = setInterval(function () {
+          const secs = Math.floor((Date.now() - loadingStartedAt) / 1000);
+          if (loadingSubEl) {
+            loadingSubEl.textContent = "Tempo decorrido: " + secs + "s";
+          }
+        }, 1000);
+      }
+
+      function updateLoadingMessage(text) {
+        if (loadingTitleEl && text) {
+          loadingTitleEl.textContent = text;
+        }
+      }
+
+      function hideLoading() {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+        }
+        if (loadingRow && loadingRow.parentNode) {
+          loadingRow.parentNode.removeChild(loadingRow);
+        }
+        loadingRow = null;
+        loadingTitleEl = null;
+        loadingSubEl = null;
+      }
+
+      function openPasswordModal(errText) {
+        passwordModal.classList.add("visible");
+        if (errText) {
+          passwordError.textContent = errText;
+          passwordError.classList.add("visible");
+        } else {
+          passwordError.classList.remove("visible");
+        }
+        setTimeout(function () {
+          passwordInput.focus();
+        }, 50);
+      }
+
+      function closePasswordModal() {
+        passwordModal.classList.remove("visible");
+        passwordError.classList.remove("visible");
+        passwordInput.value = "";
+      }
+
+      async function loadConfig() {
+        try {
+          const resp = await fetch("/api/config", { cache: "no-store" });
+          if (!resp.ok) return;
+          const cfg = await resp.json();
+          if (cfg.sso_user) {
+            userLabel.textContent = cfg.sso_user;
+            userLabel.style.display = "inline";
+          }
+          if (!cfg.configured) {
+            configBanner.classList.add("visible");
+          } else {
+            configBanner.classList.remove("visible");
+          }
+          if (cfg.bundle_download_available) {
+            downloadBundleBtn.style.display = "inline-flex";
+          }
+          if (cfg.auth_required && !appPassword) {
+            openPasswordModal("");
+          }
+        } catch (_err) {
+          // Silencioso no boot.
+        }
+      }
+
+      async function sendQuestion(rawText) {
+        const text = String(rawText || "").trim();
+        if (!text || isBusy) return;
+
+        const byteLen = new TextEncoder().encode(text).length;
+        if (byteLen > 25000) {
+          appendErrorMessage("A pergunta ultrapassa o limite de 25.000 bytes. Reduza o texto e tente novamente.");
+          return;
+        }
+
+        appendUserMessage(text);
+        questionInput.value = "";
+        autoResize();
+        setBusy(true);
+        showLoading("Analisando os dados... pode levar 1–2 minutos.");
+
+        const headers = {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        };
+        if (appPassword) {
+          headers["X-App-Password"] = appPassword;
+        }
+
+        let gotTerminal = false;
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: headers,
+            body: JSON.stringify({
+              question: text,
+              conversation_id: conversationId || undefined,
+            }),
+          });
+
+          if (!response.ok) {
+            hideLoading();
+            let errMsg = "Erro ao consultar o assistente (HTTP " + response.status + ").";
+            let errCode = "";
+            try {
+              const errData = await response.json();
+              if (errData && errData.error) errMsg = errData.error;
+              if (errData && errData.code) errCode = errData.code;
+            } catch (_ignore) {}
+
+            if (errCode === "APP_AUTH_REQUIRED") {
+              appPassword = "";
+              openPasswordModal("Senha incorreta ou expirada. Digite novamente.");
+            }
+            appendErrorMessage(errMsg);
+            return;
+          }
+
+          if (!response.body) {
+            hideLoading();
+            appendErrorMessage("O servidor não retornou um stream de resposta válido.");
+            return;
+          }
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+
+          function handleBlock(block) {
+            const lines = block.split("\n");
+            let eventName = "message";
+            let dataLine = "";
+            for (let i = 0; i < lines.length; i++) {
+              const line = lines[i].trim();
+              if (line.startsWith("event:")) {
+                eventName = line.slice(6).trim();
+              } else if (line.startsWith("data:")) {
+                dataLine += line.slice(5).trim();
+              }
+            }
+            if (!dataLine) return;
+            let payload;
+            try {
+              payload = JSON.parse(dataLine);
+            } catch (_e) {
+              return;
+            }
+
+            if (eventName === "created") {
+              if (payload.conversation_id) {
+                conversationId = payload.conversation_id;
+                updateConvStatus();
+              }
+            } else if (eventName === "status") {
+              if (payload.message) {
+                updateLoadingMessage(payload.message);
+              }
+            } else if (eventName === "completed") {
+              gotTerminal = true;
+              if (payload.conversation_id) {
+                conversationId = payload.conversation_id;
+                updateConvStatus();
+              }
+              hideLoading();
+              appendAssistantMessage(payload.answer || "Consulta concluída.");
+            } else if (eventName === "error") {
+              gotTerminal = true;
+              if (payload.conversation_id) {
+                conversationId = payload.conversation_id;
+                updateConvStatus();
+              }
+              hideLoading();
+              appendErrorMessage(payload.message || "Não foi possível obter a resposta do Genie One.");
+            }
+          }
+
+          while (true) {
+            const step = await reader.read();
+            if (step.done) break;
+            buffer += decoder.decode(step.value, { stream: true });
+            const parts = buffer.split("\n\n");
+            buffer = parts.pop() || "";
+            for (let p = 0; p < parts.length; p++) {
+              if (parts[p].trim()) {
+                handleBlock(parts[p]);
+              }
+            }
+          }
+          if (buffer.trim()) {
+            handleBlock(buffer);
+          }
+
+          if (!gotTerminal) {
+            hideLoading();
+            appendErrorMessage("A conexão com o servidor foi encerrada antes da resposta final. Tente novamente.");
+          }
+        } catch (_networkErr) {
+          hideLoading();
+          appendErrorMessage("Falha de rede ao se comunicar com o servidor. Verifique sua conexão e tente novamente.");
+        } finally {
+          setBusy(false);
+          questionInput.focus();
+        }
+      }
+
+      composerForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        sendQuestion(questionInput.value);
+      });
+
+      questionInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendQuestion(questionInput.value);
+        }
+      });
+
+      questionInput.addEventListener("input", autoResize);
+
+      exampleBtn.addEventListener("click", function () {
+        sendQuestion(EXAMPLE_PROMPT);
+      });
+
+      newConvBtn.addEventListener("click", function () {
+        if (isBusy) return;
+        conversationId = null;
+        updateConvStatus();
+        // Remove todas as mensagens mantendo o card de boas-vindas.
+        Array.from(chatInner.querySelectorAll(".msg-row")).forEach(function (node) {
+          node.remove();
+        });
+        questionInput.focus();
+      });
+
+      passwordForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const candidate = passwordInput.value.trim();
+        if (!candidate) return;
+        appPassword = candidate;
+        closePasswordModal();
+        questionInput.focus();
+      });
+
+      loadConfig();
+      updateConvStatus();
+    })();
+  </script>
+</body>
+</html>

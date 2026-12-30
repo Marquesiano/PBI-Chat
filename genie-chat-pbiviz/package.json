@@ -1,0 +1,18 @@
+{
+  "name": "genie-chat-powerbi-visual",
+  "version": "1.0.0",
+  "description": "Visual personalizado de chat para Microsoft Power BI preparado para futura integração segura com o Databricks Genie.",
+  "scripts": {
+    "pbiviz": "pbiviz",
+    "start": "pbiviz start",
+    "package": "pbiviz package",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "powerbi-visuals-api": "5.3.0"
+  },
+  "devDependencies": {
+    "powerbi-visuals-tools": "7.2.2",
+    "typescript": "5.7.3"
+  }
+}
